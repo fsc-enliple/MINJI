@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>신세계면세점 AI 쇼핑 에이전트</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>">
+<style>
+  /* ===== RESET & BASE ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --white: #FFFFFF;
+    --bg-beige-1: #F7F3EC;
+    --bg-beige-2: #EFE6D6;
+    --gold: #D6B98C;
+    --gold-dark: #B8965E;
+    --gold-light: #E8D4B0;
+    --text-black: #222222;
+    --text-gray: #666666;
+    --text-light: #999999;
+    --border: #E8E0D4;
+    --shadow-soft: 0 -4px 24px rgba(0,0,0,0.08), 0 -1px 6px rgba(0,0,0,0.04);
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.06);
+    --shadow-modal: 0 -8px 40px rgba(0,0,0,0.14);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    --spring: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #1a1a1a;
+    display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, 'Helvetica Neue', 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== PHONE FRAME ===== */
+  .phone-wrapper {
+    position: relative;
+    width: 393px;
+    height: 852px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .phone-frame {
+    width: 393px;
+    height: 852px;
+    background: #111;
+    border-radius: 54px;
+    padding: 12px;
+    box-shadow: 
+      0 0 0 1px rgba(255,255,255,0.15),
+      0 30px 80px rgba(0,0,0,0.6),
+      inset 0 0 0 1px rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phone-frame::before {
+    content: '';
+    position: absolute;
+    top: 12px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 34px;
+    background: #111;
+    border-radius: 0 0 22px 22px;
+    z-index: 1000;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: var(--white);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ===== APP CONTAINER ===== */
+  .app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    background: #F9F7F4;
+  }
+
+  /* ===== STATUS BAR ===== */
+  .status-bar {
+    height: 54px;
+    background: var(--white);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 24px 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 100;
+  }
+
+  .status-time {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-black);
+    letter-spacing: -0.3px;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-icons svg {
+    fill: var(--text-black);
+  }
+
+  /* ===== NAV BAR ===== */
+  .nav-bar {
+    background: var(--white);
+    padding: 12px 20px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #F0EBE3;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 100;
+  }
+
+  .nav-logo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nav-logo-main {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-black);
+    letter-spacing: -0.8px;
+  }
+
+  .nav-logo-sub {
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--gold-dark);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: var(--text-black);
+    position: relative;
+  }
+
+  .nav-btn .badge {
+    position: absolute;
+    top: 0; right: 0;
+    width: 16px; height: 16px;
+    background: var(--gold-dark);
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== CATEGORY TABS ===== */
+  .category-tabs {
+    background: var(--white);
+    padding: 0 16px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    border-bottom: 1px solid #F0EBE3;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .category-tabs::-webkit-scrollbar { display: none; }
+
+  .cat-tab {
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-gray);
+    white-space: nowrap;
+    border: none;
+    background: none;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
+    letter-spacing: -0.2px;
+    flex-shrink: 0;
+  }
+
+  .cat-tab.active {
+    color: var(--text-black);
+    font-weight: 700;
+  }
+
+  .cat-tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 14px; right: 14px;
+    height: 2px;
+    background: var(--gold-dark);
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* ===== SCROLL CONTENT ===== */
+  .scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    position: relative;
+  }
+  .scroll-content::-webkit-scrollbar { display: none; }
+
+  /* ===== PRODUCT SECTION ===== */
+  .product-section {
+    padding: 0 0 200px 0;
+  }
+
+  /* ===== AI CONTEXT BANNER ===== */
+  .ai-context-banner {
+    margin: 12px 16px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, var(--bg-beige-1), var(--bg-beige-2));
+    border-radius: var(--radius-md);
+    border: 1px solid var(--gold-light);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: bannerSlide 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  @keyframes bannerSlide {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ai-context-icon {
+    width: 28px; height: 28px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  .ai-context-text {
+    font-size: 11.5px;
+    color: var(--text-black);
+    line-height: 1.5;
+    letter-spacing: -0.2px;
+  }
+
+  .ai-context-text strong {
+    font-weight: 600;
+    color: var(--gold-dark);
+  }
+
+  /* ===== SECTION TITLE ===== */
+  .section-header {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-black);
+    letter-spacing: -0.4px;
+  }
+
+  .section-count {
+    font-size: 11px;
+    color: var(--text-gray);
+    font-weight: 400;
+  }
+
+  /* ===== PRODUCT GRID ===== */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: #E8E0D4;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ===== PRODUCT CARD ===== */
+  .product-card {
+    background: var(--white);
+    padding: 12px 10px 14px;
+    cursor: pointer;
+    position: relative;
+    transition: var(--transition);
+    animation: cardFadeIn 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes cardFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .product-card:active {
+    background: #F8F4EF;
+    transform: scale(0.97);
+  }
+
+  .product-card.selected-for-compare {
+    background: #FFF8EE;
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+
+  .product-card.selected-for-compare::before {
+    content: '✓';
+    position: absolute;
+    top: 6px; left: 6px;
+    width: 20px; height: 20px;
+    background: var(--gold-dark);
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    text-align: center;
+    line-height: 20px;
+  }
+
+  .product-image-wrap {
+    width: 100%;
+    aspect-ratio: 1;
+    background: #F5F2EE;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 8px;
+    position: relative;
+    container-type: inline-size;
+  }
+
+  .product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .product-card:active .product-image {
+    transform: scale(1.04);
+  }
+
+  .product-badge {
+    position: absolute;
+    top: 6px; left: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-new { background: #222; color: white; }
+  .badge-best { background: var(--gold-dark); color: white; }
+  .badge-sale { background: #E04B4B; color: white; }
+
+  .wish-btn {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.88);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--spring);
+    backdrop-filter: blur(4px);
+  }
+
+  .wish-btn:active { transform: scale(0.85); }
+  .wish-btn.active svg { fill: #E04B4B; stroke: #E04B4B; }
+
+  .product-brand {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--gold-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 2px;
+  }
+
+  .product-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-black);
+    line-height: 1.35;
+    margin-bottom: 6px;
+    letter-spacing: -0.2px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .product-price-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .price-usd {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-black);
+    letter-spacing: -0.4px;
+  }
+
+  .price-krw {
+    font-size: 9.5px;
+    color: var(--text-gray);
+    letter-spacing: -0.2px;
+  }
+
+  .price-discount {
+    font-size: 9px;
+    color: #E04B4B;
+    font-weight: 600;
+  }
+
+  /* ===== BOTTOM SHEET ===== */
+  .bottom-sheet {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    box-shadow: var(--shadow-modal);
+    transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 200;
+    will-change: transform;
+    touch-action: none;
+    max-height: 88%;
+  }
+
+  .bottom-sheet.collapsed {
+    transform: translateY(calc(100% - 220px));
+  }
+
+  .bottom-sheet.expanded {
+    transform: translateY(0);
+  }
+
+  /* ===== SHEET HANDLE ===== */
+  .sheet-handle-area {
+    padding: 10px 0 0;
+    cursor: grab;
+    user-select: none;
+  }
+  .sheet-handle-area:active { cursor: grabbing; }
+
+  .sheet-handle {
+    width: 36px; height: 4px;
+    background: #D0C9BE;
+    border-radius: 2px;
+    margin: 0 auto 0;
+  }
+
+  /* ===== SHEET HEADER ===== */
+  .sheet-header {
+    padding: 10px 18px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sheet-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ai-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    background: linear-gradient(135deg, var(--bg-beige-1), var(--bg-beige-2));
+    border: 1px solid var(--gold-light);
+    border-radius: 20px;
+  }
+
+  .ai-dot {
+    width: 6px; height: 6px;
+    background: var(--gold-dark);
+    border-radius: 50%;
+    animation: pulseDot 2s infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .ai-badge-text {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold-dark);
+    letter-spacing: 0.2px;
+  }
+
+  .sheet-tool-icons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tool-btn {
+    width: 36px; height: 36px;
+    background: var(--bg-beige-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-black);
+    flex-shrink: 0;
+  }
+
+  .tool-btn:active {
+    background: var(--bg-beige-2);
+    transform: scale(0.92);
+  }
+
+  .tool-btn.active {
+    background: var(--gold-dark);
+    border-color: var(--gold-dark);
+    color: white;
+  }
+
+  .tool-btn svg {
+    width: 16px; height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ===== AI MESSAGE ===== */
+  .ai-message-area {
+    padding: 12px 18px 8px;
+  }
+
+  .ai-message {
+    font-size: 12px;
+    color: var(--text-gray);
+    letter-spacing: -0.2px;
+    line-height: 1.5;
+    transition: var(--transition);
+  }
+
+  .ai-message strong {
+    color: var(--text-black);
+    font-weight: 600;
+  }
+
+  /* ===== RECOMMENDATION CHIPS ===== */
+  .reco-section {
+    padding: 4px 18px 16px;
+  }
+
+  .reco-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .reco-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--bg-beige-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+    animation: chipSlide 0.3s ease forwards;
+    opacity: 0;
+    text-align: left;
+    width: 100%;
+  }
+
+  @keyframes chipSlide {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .reco-chip:nth-child(1) { animation-delay: 0.05s; }
+  .reco-chip:nth-child(2) { animation-delay: 0.1s; }
+  .reco-chip:nth-child(3) { animation-delay: 0.15s; }
+  .reco-chip:nth-child(4) { animation-delay: 0.2s; }
+  .reco-chip:nth-child(5) { animation-delay: 0.25s; }
+
+  .reco-chip:active {
+    background: var(--bg-beige-2);
+    transform: scale(0.98);
+    border-color: var(--gold);
+  }
+
+  .reco-chip.highlighted {
+    background: linear-gradient(135deg, #FFF8EE, #FFF0D8);
+    border-color: var(--gold);
+  }
+
+  .chip-emoji {
+    font-size: 16px;
+    flex-shrink: 0;
+    width: 24px;
+    text-align: center;
+  }
+
+  .chip-text {
+    flex: 1;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-black);
+    letter-spacing: -0.3px;
+    line-height: 1.3;
+  }
+
+  .chip-arrow {
+    color: var(--gold-dark);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* ===== BREADCRUMB ===== */
+  .breadcrumb-area {
+    padding: 0 18px 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .breadcrumb-item {
+    font-size: 10px;
+    color: var(--text-gray);
+    background: #F0EBE3;
+    padding: 2px 8px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .breadcrumb-item.current {
+    background: var(--gold-dark);
+    color: white;
+    font-weight: 600;
+  }
+
+  .breadcrumb-sep {
+    font-size: 9px;
+    color: var(--text-light);
+  }
+
+  /* ===== EXPANDED CONTENT ===== */
+  .expanded-content {
+    padding: 0 16px 12px;
+    display: none;
+  }
+
+  .bottom-sheet.expanded .expanded-content {
+    display: block;
+  }
+
+  /* ===== BACK BTN ===== */
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--bg-beige-1);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--text-gray);
+    cursor: pointer;
+    transition: var(--transition);
+    margin-bottom: 10px;
+    width: fit-content;
+  }
+  .back-btn:active { background: var(--bg-beige-2); }
+
+  /* ===== MODAL OVERLAY ===== */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 300;
+    display: flex;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    background: var(--white);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    transform: translateY(100%);
+    transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: 82%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-overlay.visible .modal-sheet {
+    transform: translateY(0);
+  }
+
+  .modal-header {
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid #F0EBE3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-black);
+    letter-spacing: -0.4px;
+  }
+
+  .modal-close {
+    width: 30px; height: 30px;
+    background: #F0EBE3;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--text-gray);
+    transition: var(--transition);
+  }
+  .modal-close:active { background: #E0D8CE; transform: scale(0.9); }
+
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 16px 20px 24px;
+  }
+  .modal-body::-webkit-scrollbar { display: none; }
+
+  /* ===== COMPARE MODAL ===== */
+  .compare-hint {
+    font-size: 12px;
+    color: var(--text-gray);
+    text-align: center;
+    padding: 8px 0 16px;
+    line-height: 1.6;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .compare-product-card {
+    background: var(--bg-beige-1);
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 12px;
+    text-align: center;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+  }
+
+  .compare-product-card.selected {
+    border-style: solid;
+    border-color: var(--gold-dark);
+    background: #FFF8EE;
+  }
+
+  .compare-product-img {
+    width: 60px; height: 60px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .compare-product-name {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-black);
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .compare-product-brand {
+    font-size: 9px;
+    color: var(--gold-dark);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .compare-remove {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 18px; height: 18px;
+    background: #ccc;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    font-size: 10px;
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .compare-table {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .compare-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-row:last-child { border-bottom: none; }
+
+  .compare-row-label,
+  .compare-row-val {
+    padding: 10px 12px;
+    font-size: 11.5px;
+  }
+
+  .compare-row-label {
+    background: var(--bg-beige-1);
+    color: var(--text-gray);
+    font-weight: 600;
+    font-size: 10.5px;
+  }
+
+  .compare-row-val {
+    color: var(--text-black);
+    border-left: 1px solid var(--border);
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .compare-row-val.winner {
+    background: #FFF8EE;
+    color: var(--gold-dark);
+    font-weight: 700;
+  }
+
+  .stars {
+    color: var(--gold-dark);
+    font-size: 11px;
+  }
+
+  /* ===== SEARCH MODAL ===== */
+  .search-input-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 48px;
+    background: var(--bg-beige-1);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 0 48px 0 16px;
+    font-size: 14px;
+    color: var(--text-black);
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+    letter-spacing: -0.3px;
+  }
+
+  .search-input:focus {
+    border-color: var(--gold-dark);
+    background: #FFFCF7;
+  }
+
+  .search-send {
+    position: absolute;
+    right: 10px; top: 50%;
+    transform: translateY(-50%);
+    width: 32px; height: 32px;
+    background: var(--gold-dark);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    transition: var(--transition);
+  }
+  .search-send:active { transform: translateY(-50%) scale(0.9); }
+
+  .search-examples {
+    margin-bottom: 16px;
+  }
+
+  .search-example-title {
+    font-size: 11px;
+    color: var(--text-gray);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .search-example-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .search-chip {
+    padding: 6px 12px;
+    background: var(--bg-beige-1);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 11.5px;
+    color: var(--text-black);
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .search-chip:active {
+    background: var(--gold-light);
+    border-color: var(--gold-dark);
+  }
+
+  .search-result-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-black);
+    margin-bottom: 12px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+
+  .search-result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .search-result-card {
+    background: var(--bg-beige-1);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid var(--border);
+  }
+  .search-result-card:active { transform: scale(0.97); }
+
+  .search-result-img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: #f0ebe3;
+  }
+
+  .search-result-info {
+    padding: 8px 10px;
+  }
+
+  .search-result-brand {
+    font-size: 9px;
+    color: var(--gold-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .search-result-name {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-black);
+    line-height: 1.3;
+    margin-bottom: 4px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .search-result-price {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-black);
+  }
+
+  /* ===== HISTORY MODAL ===== */
+  .history-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #F5F0E8;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-item:active { opacity: 0.7; }
+
+  .history-time {
+    font-size: 9.5px;
+    color: var(--text-light);
+    width: 30px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .history-dot {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .history-img {
+    width: 50px; height: 50px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    background: #f0ebe3;
+    flex-shrink: 0;
+  }
+
+  .history-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .history-brand {
+    font-size: 9px;
+    color: var(--gold-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  .history-name {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-black);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .history-price {
+    font-size: 10.5px;
+    color: var(--text-gray);
+    margin-top: 2px;
+  }
+
+  /* ===== PRODUCT DETAIL SHEET ===== */
+  .detail-product {
+    display: flex;
+    gap: 14px;
+    padding: 4px 0 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .detail-img {
+    width: 80px; height: 80px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    background: #f0ebe3;
+    flex-shrink: 0;
+  }
+
+  .detail-info { flex: 1; }
+
+  .detail-brand {
+    font-size: 10px;
+    color: var(--gold-dark);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+  }
+
+  .detail-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-black);
+    margin-bottom: 8px;
+    line-height: 1.35;
+    letter-spacing: -0.4px;
+  }
+
+  .detail-price-usd {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-black);
+    letter-spacing: -0.5px;
+  }
+
+  .detail-price-krw {
+    font-size: 11px;
+    color: var(--text-gray);
+    margin-top: 2px;
+  }
+
+  .detail-cta {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-cart {
+    flex: 1;
+    height: 44px;
+    background: var(--text-black);
+    border: none;
+    border-radius: var(--radius-md);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: -0.3px;
+  }
+  .btn-cart:active { background: #444; transform: scale(0.98); }
+
+  .btn-buy {
+    flex: 1;
+    height: 44px;
+    background: var(--gold-dark);
+    border: none;
+    border-radius: var(--radius-md);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: -0.3px;
+  }
+  .btn-buy:active { background: var(--gold); transform: scale(0.98); }
+
+  /* ===== COMPARE MODE BANNER ===== */
+  .compare-mode-banner {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 48px;
+    background: var(--gold-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 150;
+    transform: translateY(-100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .compare-mode-banner.visible {
+    transform: translateY(0);
+  }
+
+  .compare-mode-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: white;
+    letter-spacing: -0.3px;
+  }
+
+  .compare-mode-cancel {
+    background: rgba(255,255,255,0.25);
+    border: none;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* ===== LOADING OVERLAY ===== */
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.92);
+    z-index: 250;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .loading-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .loading-spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--bg-beige-2);
+    border-top-color: var(--gold-dark);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-size: 13px;
+    color: var(--text-gray);
+    letter-spacing: -0.3px;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 72px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid #F0EBE3;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: 10px;
+    z-index: 10;
+    display: none; /* Hidden - bottom sheet takes this area */
+  }
+
+  /* ===== NOTIFICATION TOAST ===== */
+  .toast {
+    position: absolute;
+    top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: var(--text-black);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    z-index: 400;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    pointer-events: none;
+  }
+
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== RATING STARS ===== */
+  .rating-wrap {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 4px;
+  }
+
+  .star-filled { color: var(--gold-dark); font-size: 10px; }
+  .star-empty { color: #D0C9BE; font-size: 10px; }
+  .rating-num { font-size: 9.5px; color: var(--text-gray); margin-left: 2px; }
+
+  /* ===== PRODUCT SKELETON ===== */
+  .skeleton {
+    background: linear-gradient(90deg, #F5F0E8 25%, #EEE8DE 50%, #F5F0E8 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ===== HOME INDICATOR ===== */
+  .home-indicator {
+    position: absolute;
+    bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 130px; height: 5px;
+    background: #222;
+    border-radius: 3px;
+    opacity: 0.18;
+    z-index: 1000;
+  }
+
+  /* ===== AI THINKING ANIMATION ===== */
+  .thinking-dots {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+  }
+
+  .thinking-dot {
+    width: 4px; height: 4px;
+    background: var(--gold-dark);
+    border-radius: 50%;
+    animation: bounce 1.4s infinite;
+  }
+
+  .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* ===== PRODUCT IMAGE PLACEHOLDER ===== */
+  .product-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #F7F3EC, #EFE6D6);
+  }
+
+  .product-image-placeholder .placeholder-emoji {
+    font-size: 28px;
+  }
+
+  .product-image-placeholder .placeholder-brand {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--gold-dark);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ===== RIPPLE EFFECT ===== */
+  .reco-chip {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(214, 185, 140, 0.4);
+    transform: scale(0);
+    animation: rippleAnim 0.6s linear;
+    pointer-events: none;
+  }
+
+  @keyframes rippleAnim {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  /* ===== SCROLL INDICATOR ===== */
+  .scroll-hint {
+    position: absolute;
+    bottom: 228px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+    opacity: 0;
+    animation: scrollHint 3s ease 2s forwards;
+    z-index: 190;
+  }
+
+  @keyframes scrollHint {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .scroll-hint-arrow {
+    width: 28px; height: 28px;
+    background: var(--gold-dark);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: bounce2 1s infinite;
+  }
+
+  @keyframes bounce2 {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .scroll-hint-text {
+    font-size: 10px;
+    color: var(--text-gray);
+    background: rgba(255,255,255,0.9);
+    padding: 3px 10px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  /* ===== PRICE RANGE TAG ===== */
+  .price-tier {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 8.5px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .tier-luxury { background: #FFF0D8; color: #B8965E; }
+  .tier-mid { background: #F0F4FF; color: #5C7EBF; }
+  .tier-value { background: #F0FFF4; color: #2D8A4E; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 420px) {
+    .phone-frame {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      padding: 0;
+    }
+    .phone-screen { border-radius: 0; }
+    html, body { background: #fff; }
+    .phone-wrapper { width: 100vw; height: 100vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+<div class="phone-frame">
+<div class="phone-screen">
+<div class="app" id="app">
+
+  <!-- Compare Mode Banner -->
+  <div class="compare-mode-banner" id="compareModeBanner">
+    <span class="compare-mode-text" id="compareModeText">비교할 상품 2개를 선택하세요 (0/2)</span>
+    <button class="compare-mode-cancel" onclick="cancelCompareMode()">취소</button>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg width="17" height="12" viewBox="0 0 17 12">
+        <rect x="0" y="3" width="3" height="9" rx="1"/>
+        <rect x="4.5" y="2" width="3" height="10" rx="1"/>
+        <rect x="9" y="0.5" width="3" height="11.5" rx="1"/>
+        <rect x="13.5" y="0" width="3" height="12" rx="1" opacity="0.3"/>
+      </svg>
+      <svg width="16" height="12" viewBox="0 0 16 12">
+        <path d="M8 2.5C10.6 2.5 12.9 3.6 14.5 5.4L16 3.8C14 1.5 11.2 0 8 0 4.8 0 2 1.5 0 3.8L1.5 5.4C3.1 3.6 5.4 2.5 8 2.5Z" opacity="0.3"/>
+        <path d="M8 5.5C9.8 5.5 11.4 6.3 12.5 7.6L14 6C12.5 4.5 10.4 3.5 8 3.5 5.6 3.5 3.5 4.5 2 6L3.5 7.6C4.6 6.3 6.2 5.5 8 5.5Z" opacity="0.6"/>
+        <circle cx="8" cy="11" r="1.5"/>
+      </svg>
+      <svg width="25" height="12" viewBox="0 0 25 12">
+        <rect x="0" y="1" width="22" height="10" rx="2.5" stroke="#222" stroke-width="1" fill="none"/>
+        <rect x="1.5" y="2.5" width="17" height="7" rx="1.5" fill="#222"/>
+        <path d="M23.5 4v4a2 2 0 0 0 0-4z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Nav Bar -->
+  <div class="nav-bar">
+    <div class="nav-logo">
+      <span class="nav-logo-main">신세계면세점</span>
+      <span class="nav-logo-sub">Shinsegae Duty Free</span>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="showToast('검색')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </button>
+      <button class="nav-btn" onclick="showToast('알림 없음')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+      </button>
+      <button class="nav-btn" onclick="showToast('장바구니 3개')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+        </svg>
+        <span class="badge">3</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="category-tabs">
+    <button class="cat-tab active" onclick="setActiveTab(this)">전체</button>
+    <button class="cat-tab" onclick="setActiveTab(this)">주얼리</button>
+    <button class="cat-tab" onclick="setActiveTab(this)">시계</button>
+    <button class="cat-tab" onclick="setActiveTab(this)">패션잡화</button>
+    <button class="cat-tab" onclick="setActiveTab(this)">화장품</button>
+    <button class="cat-tab" onclick="setActiveTab(this)">선물세트</button>
+  </div>
+
+  <!-- Scroll Content -->
+  <div class="scroll-content" id="scrollContent">
+    <div class="product-section">
+
+      <!-- AI Context Banner -->
+      <div class="ai-context-banner" id="aiContextBanner">
+        <div class="ai-context-icon">✨</div>
+        <div class="ai-context-text" id="aiContextText">
+          <strong>AI 쇼핑 에이전트</strong>가 준비됐어요.<br>하단 추천 카드를 눌러 맞춤 쇼핑을 시작하세요.
+        </div>
+      </div>
+
+      <!-- Section Header -->
+      <div class="section-header">
+        <span class="section-title" id="sectionTitle">신세계 추천 상품</span>
+        <span class="section-count" id="sectionCount">상품 18개</span>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="productGrid">
+        <!-- Dynamically rendered -->
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Sheet -->
+  <div class="bottom-sheet collapsed" id="bottomSheet">
+    
+    <!-- Handle -->
+    <div class="sheet-handle-area" id="sheetHandleArea">
+      <div class="sheet-handle"></div>
+    </div>
+
+    <!-- Sheet Header -->
+    <div class="sheet-header">
+      <div class="sheet-header-left">
+        <div class="ai-badge">
+          <div class="ai-dot"></div>
+          <span class="ai-badge-text">AI 쇼핑 에이전트</span>
+        </div>
+      </div>
+      <div class="sheet-tool-icons">
+        <button class="tool-btn" id="compareBtn" onclick="toggleCompareMode()" title="상품 비교">
+          <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </button>
+        <button class="tool-btn" id="searchBtn" onclick="openSearchModal()" title="자연어 검색">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button class="tool-btn" id="historyBtn" onclick="openHistoryModal()" title="최근 본 상품">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+        <button class="tool-btn" onclick="toggleSheet()" title="닫기/열기" id="closeBtn">
+          <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Message -->
+    <div class="ai-message-area">
+      <p class="ai-message" id="aiMessage">
+        고객님의 최근 관심 상품을 분석했어요 <span class="thinking-dots"><span class="thinking-dot"></span><span class="thinking-dot"></span><span class="thinking-dot"></span></span>
+      </p>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-area" id="breadcrumbArea" style="display:none;"></div>
+
+    <!-- Recommendation Chips -->
+    <div class="reco-section">
+      <div class="reco-chips" id="recoChips">
+        <!-- Dynamically rendered -->
+      </div>
+    </div>
+
+    <!-- Expanded Content (only visible when expanded) -->
+    <div class="expanded-content" id="expandedContent">
+      <button class="back-btn" id="backBtn" onclick="goBack()" style="display:none;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        이전으로
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <span class="loading-text">AI가 맞춤 상품을 찾고 있어요...</span>
+  </div>
+
+  <!-- Compare Modal -->
+  <div class="modal-overlay" id="compareModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">상품 비교</span>
+        <button class="modal-close" onclick="closeModal('compareModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="compare-hint">비교할 상품 2개를 선택하면<br>상세 비교 정보를 보여드려요</p>
+        <div class="compare-grid" id="compareGrid">
+          <div class="compare-product-card" id="compareSlot0" onclick="openComparePicker(0)">
+            <div style="font-size:28px; color:#D0C9BE;">+</div>
+            <div style="font-size:11px; color:#999; margin-top:4px;">상품 선택</div>
+          </div>
+          <div class="compare-product-card" id="compareSlot1" onclick="openComparePicker(1)">
+            <div style="font-size:28px; color:#D0C9BE;">+</div>
+            <div style="font-size:11px; color:#999; margin-top:4px;">상품 선택</div>
+          </div>
+        </div>
+        <div id="compareTableWrap" style="display:none;">
+          <div class="compare-table" id="compareTable"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-overlay" id="searchModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">AI 자연어 검색</span>
+        <button class="modal-close" onclick="closeModal('searchModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="search-input-wrap">
+          <input type="text" class="search-input" id="searchInput" placeholder="예: 30대 여성 선물 추천, 100달러 이하 목걸이" />
+          <button class="search-send" onclick="doSearch()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+        <div class="search-examples">
+          <p class="search-example-title">추천 검색어</p>
+          <div class="search-example-chips">
+            <span class="search-chip" onclick="setSearch(this)">30대 여성 선물</span>
+            <span class="search-chip" onclick="setSearch(this)">100달러 이하 목걸이</span>
+            <span class="search-chip" onclick="setSearch(this)">결혼기념일 선물</span>
+            <span class="search-chip" onclick="setSearch(this)">남자친구 선물</span>
+            <span class="search-chip" onclick="setSearch(this)">럭셔리 시계</span>
+            <span class="search-chip" onclick="setSearch(this)">커플 아이템</span>
+          </div>
+        </div>
+        <div class="search-result-title" id="searchResultTitle"></div>
+        <div class="search-result-grid" id="searchResultGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">최근 본 상품</span>
+        <button class="modal-close" onclick="closeModal('historyModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="history-timeline" id="historyTimeline">
+          <div style="text-align:center; padding:40px 0; color:#999; font-size:13px;">
+            최근 본 상품이 없어요
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">상품 상세</span>
+        <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Scroll Hint -->
+  <div class="scroll-hint" id="scrollHint">
+    <div class="scroll-hint-arrow">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+        <polyline points="18 15 12 9 6 15"/>
+      </svg>
+    </div>
+    <span class="scroll-hint-text">위로 스와이프해 더 보기</span>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Home Indicator -->
+  <div class="home-indicator"></div>
+
+</div>
+</div>
+</div>
+</div>
+
+<script>
+// ============================================================
+// DATA DEFINITIONS
+// ============================================================
+
+const PRODUCTS = {
+  default: [
+    { id:1,  brand:'Swarovski', name:'Angelic Round 목걸이 로듐 도금', usd:89,  krw:118000,  discount:15, rating:4.8, reviews:2341, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=WPEfn1r8iVO3zNh%2Fc4Sgl9qARfIZOh5TakJcASQR2riHXgIq5o4iqmujcU5V7vra2G1xQZ96xRXfvxNSdfQ76tQDTk9L%2B4l30Ev%2B35H8TgzTTWuA75Q7wXypagYAknSd%2BbhDlLEDJ8y5vL0TaeOSIKMDz7DNdg44rybfBDzXs%2F1wKUdVTF4ax6tAu7a%2BNgXamJLbHqyv1bUDwDwsS50B%2B0bfesVNgKVOrJS3Zu8aPYpsOFRLAACbYcO6I0%2FxoRgCM7s9tM5YuoUNZ1XIB2Y0JZSy5vzSWkF1341%2FGAc%3D&u2=x%2F41hIKR8xRYdBD%2F&width=580' },
+    { id:2,  brand:'Tissot', name:'PR 100 파워매틱 화이트 다이얼 38mm', usd:495, krw:658000, discount:10, rating:4.7, reviews:1892, badge:'best', category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=gnUcCsxv7mkWXKhSp9OrQhrXPUqYahTz45AGwBF7R9S6g9ch0cAkj%2B47kbHfxlmyPbNKUTLzoF3FvyA1B6uL1a0zZLxpkyw%2F6B8aGVDsiZYqBH6fMcGCk7PsJzZFoC3vSjs17nh5CZU8P4huK75Xfj35NpdTmxXaIu3dF2E%3D&u2=Xbm4EMAlIuvpwixV&width=610' },
+    { id:3,  brand:'Montblanc', name:'마이스터스튁 클래식 플래티넘 만년필', usd:390, krw:519000, discount:0,  rating:4.9, reviews:567,  badge:'new',  category:'accessory',
+      img:'https://sspark.genspark.ai/cfimages?u1=Hg8CkwN9SLs4u6Zh%2FO1pnWcqeODzNIjwRfZ55gYIB%2BIuk%2Fq1b0xBjUaGaqu0mjccVIS3oe79ZGjq%2BpIJuzm5k52QsB%2BadaxJQZR6eot6ko5UDVtlkbx9&u2=l%2FU6YwzZ1pGyJWIi&width=2560' },
+    { id:4,  brand:'Swarovski', name:'Matrix 테니스 목걸이 크리스탈', usd:149, krw:198000, discount:0,  rating:4.6, reviews:1123, badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=gk9z6WxUiNiwUchN1Sl0KJrYsAY4qxyihnwBUeZ%2BaSkWROAYvTFDpINwqkmeV7OzXTIXjqXAGE1YUyOF1qOHx%2B00%2F4zKsTyNqqaWRJavWaQ7wjD9mEYWe5Xfba0mc%2BAko6cHOx6Z%2BtgtJG27MywjTx2rrE43TNF3yCf3Nf%2BWE2OaAA%2Bo3zKEcIODH7A80EpjpAiu9heCb0uDg%2FOrnHFuNTeLxz9uY%2FiLQFLIlD8nBSrFsn1kndwtoVEvEPZsE50MuSgZ3u7%2B2BjXoT0bng%3D%3D&u2=2Nv5FTnQGUT78rgm&width=580' },
+    { id:5,  brand:'Tissot', name:'PR 516 파워매틱 투톤 스틸 브레이슬릿', usd:575, krw:764000, discount:8,  rating:4.5, reviews:743,  badge:'',     category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=gnUcCsxv7mkWXKhSp9OrQhrXPUqYahTz45AGwBF7R9S6g9ch0cAkj%2B47kbHfxlmyPbNKUTLzoF3FvyA1B6uL1a0zZLxpkyw%2F6B8aGVDsiZYqBH6fMcGCk7PsJzZFoC3vSjs17nh5CZU8P4huK75Xfj35NpdTmxXaIu3dF2E%3D&u2=Xbm4EMAlIuvpwixV&width=610' },
+    { id:6,  brand:'Swarovski', name:'Gema 믹스컷 레이어드 목걸이', usd:129, krw:172000, discount:0,  rating:4.7, reviews:892,  badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=5C0d2Ykj%2BBGGFbMoup9CKNVqQHas5cHuIxMbGUvLEWhS4uN8ZaCPWqumbBcaPdmUHuOPrizQW8S0rZ374RdAGgNYityW%2FTp1K3SsV0dYYq7emutrUm6r9cucStiK4iQr8tbahmrz325rBNA0rWMcs4dPG58x8KyS9JmRXIyt%2FiVH8cstO2TGyf7JPQRzn%2F3NNLGR572Ho9IEwVybYNXjMwevqi%2FMnUePvTn3v1SoVJdkJ9lL47wIXiyBhTB%2BSPn6flwGCNYmqXmvy0xpVw%3D%3D&u2=SYeViuVN5RtKa1Qj&width=580' },
+    { id:7,  brand:'Tissot', name:'Ballade 파워매틱 COSC 실버 39mm', usd:1050,krw:1398000,discount:0, rating:4.8, reviews:321,  badge:'new',  category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=wyCUdTjk1HBT4%2BRTKUxN%2FSAMto9OMjL6cVF%2FehLv5tSoJ3sybliJU2Bi3SWKekDGV%2FbCCLmK%2Fn4WOL3vevQyDb99vkQbbRo2BgFQH%2BX%2B7aqDzfRoQNtvpu731fPQzcZg5VB9P23C&u2=5G4DUym0GNL%2BejZj&width=960' },
+    { id:8,  brand:'Montblanc', name:'Meisterstück 마이스터스튁 롤러볼', usd:290, krw:386000, discount:5,  rating:4.7, reviews:456,  badge:'',     category:'accessory',
+      img:'https://sspark.genspark.ai/cfimages?u1=Dq1ef9mp4NMwZkPnAhjZRkLn5%2BCFWyPOOf1xflzYPpKy6SFu%2FWiyQN23TU%2FiqypduI7XMqbiV1f1Z8rOfkdW%2FZuJV70jnn0FHVdVUpIKlNBcruM82A8FjaiX8OStVr3bSnsY%3D&u2=gtdPp7Yp0h7EmIRL&width=2560' },
+    { id:9,  brand:'Swarovski', name:'Angelic 로즈골드 목걸이 라운드컷', usd:99,  krw:132000, discount:12, rating:4.8, reviews:1567, badge:'sale', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=5C0d2Ykj%2BBGGFbMoup9CKNVqQHas5cHuIxMbGUvLEWhS4uN8ZaCPWqumbBcaPdmUHuOPrizQW8S0rZ374RdAGgNYityW%2FTp1K3SsV0dYYq7emutrUm6r9cucStiK4iQr8tbahmrz325rBNA0rWMcs4dPG58x8KyS9JmRXIyt%2FiVH8cstO2TGyf7JPQRzn%2F3NNLGR572Ho9IEwVybYNXjMwevqi%2FMnUePvTn3v1SoVJdkJ9lL47wIXiyBhTB%2BSPn6flwGCNYmqXmvy0xpVw%3D%3D&u2=SYeViuVN5RtKa1Qj&width=580' },
+  ],
+
+  gift_main: [
+    { id:10, brand:'Swarovski', name:'Angelic 라운드컷 목걸이 선물세트', usd:89,  krw:118000, discount:15, rating:4.8, reviews:2341, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=WPEfn1r8iVO3zNh%2Fc4Sgl9qARfIZOh5TakJcASQR2riHXgIq5o4iqmujcU5V7vra2G1xQZ96xRXfvxNSdfQ76tQDTk9L%2B4l30Ev%2B35H8TgzTTWuA75Q7wXypagYAknSd%2BbhDlLEDJ8y5vL0TaeOSIKMDz7DNdg44rybfBDzXs%2F1wKUdVTF4ax6tAu7a%2BNgXamJLbHqyv1bUDwDwsS50B%2B0bfesVNgKVOrJS3Zu8aPYpsOFRLAACbYcO6I0%2FxoRgCM7s9tM5YuoUNZ1XIB2Y0JZSy5vzSWkF1341%2FGAc%3D&u2=x%2F41hIKR8xRYdBD%2F&width=580' },
+    { id:11, brand:'Tissot', name:'Luxury 오토매틱 남성 시계 선물', usd:695, krw:924000, discount:0,  rating:4.9, reviews:654,  badge:'best', category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=BEe8EgobA6BkJrrkOTeOJth1OOJJIen2bKVb4yLt%2FQrJYAJd1Lne06w%2BCPsegCNnF1zF3gCn%2FrhoxV873MuBdReIjPhCR6bY0Jg59L6Olw%3D%3D&u2=atQrnmix2cvgYlMJ&width=2560' },
+    { id:12, brand:'Montblanc', name:'마이스터스튁 만년필 선물 박스', usd:390, krw:519000, discount:0,  rating:4.9, reviews:567,  badge:'best', category:'accessory',
+      img:'https://sspark.genspark.ai/cfimages?u1=Hg8CkwN9SLs4u6Zh%2FO1pnWcqeODzNIjwRfZ55gYIB%2BIuk%2Fq1b0xBjUaGaqu0mjccVIS3oe79ZGjq%2BpIJuzm5k52QsB%2BadaxJQZR6eot6ko5UDVtlkbx9&u2=l%2FU6YwzZ1pGyJWIi&width=2560' },
+    { id:13, brand:'Swarovski', name:'Matrix 펜던트 목걸이 선물세트', usd:149, krw:198000, discount:10, rating:4.6, reviews:1123, badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=gk9z6WxUiNiwUchN1Sl0KJrYsAY4qxyihnwBUeZ%2BaSkWROAYvTFDpINwqkmeV7OzXTIXjqXAGE1YUyOF1qOHx%2B00%2F4zKsTyNqqaWRJavWaQ7wjD9mEYWe5Xfba0mc%2BAko6cHOx6Z%2BtgtJG27MywjTx2rrE43TNF3yCf3Nf%2BWE2OaAA%2Bo3zKEcIODH7A80EpjpAiu9heCb0uDg%2FOrnHFuNTeLxz9uY%2FiLQFLIlD8nBSrFsn1kndwtoVEvEPZsE50MuSgZ3u7%2B2BjXoT0bng%3D%3D&u2=2Nv5FTnQGUT78rgm&width=580' },
+    { id:14, brand:'Tissot', name:'클래식 콘템포러리 스틸 선물', usd:425, krw:565000, discount:8,  rating:4.5, reviews:743,  badge:'',     category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=D%2FpydVDs%2FRZU8nEA2au5foDxdw0WxNy%2F1ipbeRGh9XIoVVdYOrHH%2FAEHjJbfyzwiBRxn4OjH1jNAyO9JrkqyMU%2BUqsv9cE3UkxXLszZr2A1Z%2FPJCvR3RCP6nuqbjSrlCtDsyP7tkVg%3D%3D&u2=UTpB9VffBev9rqS%2B&width=500' },
+    { id:15, brand:'Montblanc', name:'Pix 플래티넘 롤러볼 선물세트', usd:175, krw:233000, discount:0,  rating:4.7, reviews:342,  badge:'new',  category:'accessory',
+      img:'https://sspark.genspark.ai/cfimages?u1=zMrHYzEFHW9kEQKYA2LkbPxHvJOLHratIXB3mdRMTM4h3Nq%2FpVyokrqGRYETaC%2FTC7hQw%2BUJv8l6oJFZFwInF3jzA6caX1WWZOjHtPqzxrpaYgFBSwIa9IQIeVK3qOxXHmEMP07NhfGXqfhsP%2Bzn3ctW%2F5PxQMxzTELQ7%2F5w%2Fb47vXf9XfahqR7B6%2FHXhIt72%2Fg9%2BlqkqFcfkWv536NQhljXnolIvpg%3D&u2=J7f24x3qA8VrTF6K&width=550' },
+  ],
+
+  gift_women: [
+    { id:20, brand:'Swarovski', name:'Angelic 로즈골드 목걸이 선물세트', usd:89,  krw:118000, discount:20, rating:4.9, reviews:3241, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=WPEfn1r8iVO3zNh%2Fc4Sgl9qARfIZOh5TakJcASQR2riHXgIq5o4iqmujcU5V7vra2G1xQZ96xRXfvxNSdfQ76tQDTk9L%2B4l30Ev%2B35H8TgzTTWuA75Q7wXypagYAknSd%2BbhDlLEDJ8y5vL0TaeOSIKMDz7DNdg44rybfBDzXs%2F1wKUdVTF4ax6tAu7a%2BNgXamJLbHqyv1bUDwDwsS50B%2B0bfesVNgKVOrJS3Zu8aPYpsOFRLAACbYcO6I0%2FxoRgCM7s9tM5YuoUNZ1XIB2Y0JZSy5vzSWkF1341%2FGAc%3D&u2=x%2F41hIKR8xRYdBD%2F&width=580' },
+    { id:21, brand:'Swarovski', name:'Gema 하트 목걸이 화이트 크리스탈', usd:119, krw:158000, discount:0,  rating:4.8, reviews:1892, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=5C0d2Ykj%2BBGGFbMoup9CKNVqQHas5cHuIxMbGUvLEWhS4uN8ZaCPWqumbBcaPdmUHuOPrizQW8S0rZ374RdAGgNYityW%2FTp1K3SsV0dYYq7emutrUm6r9cucStiK4iQr8tbahmrz325rBNA0rWMcs4dPG58x8KyS9JmRXIyt%2FiVH8cstO2TGyf7JPQRzn%2F3NNLGR572Ho9IEwVybYNXjMwevqi%2FMnUePvTn3v1SoVJdkJ9lL47wIXiyBhTB%2BSPn6flwGCNYmqXmvy0xpVw%3D%3D&u2=SYeViuVN5RtKa1Qj&width=580' },
+    { id:22, brand:'Swarovski', name:'Matrix 크리스탈 펄 목걸이', usd:149, krw:198000, discount:15, rating:4.7, reviews:1123, badge:'sale', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=gk9z6WxUiNiwUchN1Sl0KJrYsAY4qxyihnwBUeZ%2BaSkWROAYvTFDpINwqkmeV7OzXTIXjqXAGE1YUyOF1qOHx%2B00%2F4zKsTyNqqaWRJavWaQ7wjD9mEYWe5Xfba0mc%2BAko6cHOx6Z%2BtgtJG27MywjTx2rrE43TNF3yCf3Nf%2BWE2OaAA%2Bo3zKEcIODH7A80EpjpAiu9heCb0uDg%2FOrnHFuNTeLxz9uY%2FiLQFLIlD8nBSrFsn1kndwtoVEvEPZsE50MuSgZ3u7%2B2BjXoT0bng%3D%3D&u2=2Nv5FTnQGUT78rgm&width=580' },
+    { id:23, brand:'Tissot', name:'PR100 여성 시계 아이스블루 다이얼', usd:375, krw:499000, discount:10, rating:4.6, reviews:892,  badge:'',     category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=ya1aMKvanUY6DxeHF4o9LCS1pGLIdxryx6BfuDw0%2Fa1Rlc1e%2B3gQFQ6AQhrQ%2FAAp0AT2NEtMnRgXXdl1c%2BWnLE4SZ4%2FvdhCR%2FLrn6qRMuQWLXHT6AcTzJCjfTJlAG2IS37tlCI7mOVLrSXq14Fxkjyt7k8RQ30YmMRWGPAQ%3D&u2=9b34k31npWW4XqHi&width=610' },
+    { id:24, brand:'Swarovski', name:'Angelic 화이트 All-Around 목걸이', usd:99,  krw:132000, discount:0,  rating:4.8, reviews:2187, badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=ylmTeYoG%2FgSAyweMNWUb3fPHR3LBSOyj%2F4afDjw%2FRny7ICXg3gt73PkaNSZKrms1b3AEFEPuDlegc4aDQsdiygZwB9wxs6J%2FK0CSofoSbPwDOe00AabaGds6M7jEuzDIjq7DV5MNuGXbVbLMTZFr6FK18BQ5ugKQD2v%2FwcY7yIhzd6mH881w89Ovd06r4J8nSSlJ6gI9ePIoRdbsBfJFuhzZF33lFJD7s5fKkuTQnwYMBOr63VAWIPWqZxsgJurN3SDHvK38A1%2BpfnNRbUAv2X%2FsGstiSQ%3D%3D&u2=qNbErHnotBMigGtj&width=580' },
+    { id:25, brand:'Swarovski', name:'Gema 믹스컷 레이어드 목걸이', usd:129, krw:172000, discount:0,  rating:4.7, reviews:745,  badge:'new',  category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=Aj6o%2BknXuItUMvN4SuLhke69zvjz1rH8uaustV55JV6v%2BQcl4OyGw81uR2TmOMFs8YAPBdt%2FXjrwS1pXhYSMSyaBLTrBNcsQspfSukpUTqf4jsS9p5KuEsluB3qbQQ9z%2BcaOTAmYEj%2FoA%2FEG3P0zq1NNJVGJDz4BK9ZWGc362e9&u2=K%2FNtHqFA8B9tazLi&width=580' },
+  ],
+
+  gift_premium: [
+    { id:30, brand:'Tissot', name:'Ballade 파워매틱 COSC 골드 39mm', usd:1250,krw:1665000,discount:0, rating:4.9, reviews:187,  badge:'best', category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=wyCUdTjk1HBT4%2BRTKUxN%2FSAMto9OMjL6cVF%2FehLv5tSoJ3sybliJU2Bi3SWKekDGV%2FbCCLmK%2Fn4WOL3vevQyDb99vkQbbRo2BgFQH%2BX%2B7aqDzfRoQNtvpu731fPQzcZg5VB9P23C&u2=5G4DUym0GNL%2BejZj&width=960' },
+    { id:31, brand:'Montblanc', name:'Meisterstück 솔리테어 르그랑 만년필', usd:520, krw:692000, discount:0,  rating:5.0, reviews:234,  badge:'best', category:'accessory',
+      img:'https://sspark.genspark.ai/cfimages?u1=2gG1FNdFg8%2BzW%2FblczbHgOhjUu5NgtC%2FuODe1rRTdO3Wbv87h6mun1ruNdBB6TrJB30Whklaxv%2B9bPnmTXO%2FyUfmVdocE%2BJHtRlP&u2=iNADdijk1hTjCMfM&width=2560' },
+    { id:32, brand:'Tissot', name:'Luxury 오토매틱 COSC 화이트 다이얼', usd:895, krw:1191000,discount:5, rating:4.9, reviews:321,  badge:'',     category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=sIAVTi5lMcSvd3fodjOw8Z3D%2ByBdtsmfYAaIOJOXPQvrO8V77cXfcQgv1Jfy9B%2F2tAOwSrCcra7GTHYvVQ%2Bhp%2Bo67MDxUFY5skOUBBxJs5pokyqfD5maa47ETU8A4DGiUe%2FuzNG3Wt%2B8LtE96BA%3D&u2=UQqUgQ3C5ABhGPDj&width=217' },
+    { id:33, brand:'Montblanc', name:'JFK 스페셜 에디션 롤러볼 화이트', usd:410, krw:546000, discount:0,  rating:4.8, reviews:156,  badge:'new',  category:'accessory',
+      img:'https://sspark.genspark.ai/cfimages?u1=Ghapfab9H%2BoIpY7VVoYsEodtQBgYxLHUCgER2fs%2BNToiFUZZa%2B8Dt%2BcFV641WGOW6Te993wfDIQH8rcmY91yBLrUyrSjnS%2FDRlU%3D&u2=20BLFwqIRiO8hJkh&width=2560' },
+    { id:34, brand:'Swarovski', name:'Matrix 다이아몬드 테니스 목걸이', usd:239, krw:318000, discount:0,  rating:4.8, reviews:612,  badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=m38TuqtDDwI0R35actsT7wIBo9z5ZKhGgraoWtFudgtQfH%2Bm%2F8WiAOkD%2FWQcfjNoc7dp39TO4gxOmIR7%2FJObZnLWHkNgznY%2BcA%3D%3D&u2=FsuQyBAikGE2bdDL&width=2560' },
+    { id:35, brand:'Tissot', name:'T-Gold 퀄리티 포켓 시계 프리미엄', usd:750, krw:998000, discount:8,  rating:4.7, reviews:98,   badge:'',     category:'watch',
+      img:'https://sspark.genspark.ai/cfimages?u1=HLpt02ucbbmV%2FU4AcCcXrv9MJFEt6WCzRXHuVhnw3K%2Ba6lSxaVOTsv6E7n91n6rMf1GPYyMCsXgZFjgrfE5Bc3qcdtHnPxE8I%2BRXAyPgxwbG5YjSGvJKgvOHU3xcvUzB8hzwXveZEsntNfJMBHQKbd8lGCl2yESHGCuroVi7dz6g11o6W6bRckleRjiwPw%3D%3D&u2=k9VIygIP5q8CHk57&width=800' },
+  ],
+
+  premium_ring: [
+    { id:40, brand:'Swarovski', name:'Angelic 라운드 반지 로듐', usd:89,  krw:118000, discount:0,  rating:4.8, reviews:1234, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=ylmTeYoG%2FgSAyweMNWUb3fPHR3LBSOyj%2F4afDjw%2FRny7ICXg3gt73PkaNSZKrms1b3AEFEPuDlegc4aDQsdiygZwB9wxs6J%2FK0CSofoSbPwDOe00AabaGds6M7jEuzDIjq7DV5MNuGXbVbLMTZFr6FK18BQ5ugKQD2v%2FwcY7yIhzd6mH881w89Ovd06r4J8nSSlJ6gI9ePIoRdbsBfJFuhzZF33lFJD7s5fKkuTQnwYMBOr63VAWIPWqZxsgJurN3SDHvK38A1%2BpfnNRbUAv2X%2FsGstiSQ%3D%3D&u2=qNbErHnotBMigGtj&width=580' },
+    { id:41, brand:'Swarovski', name:'Matrix 소버린 반지 골드', usd:149, krw:198000, discount:10, rating:4.9, reviews:876,  badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=gk9z6WxUiNiwUchN1Sl0KJrYsAY4qxyihnwBUeZ%2BaSkWROAYvTFDpINwqkmeV7OzXTIXjqXAGE1YUyOF1qOHx%2B00%2F4zKsTyNqqaWRJavWaQ7wjD9mEYWe5Xfba0mc%2BAko6cHOx6Z%2BtgtJG27MywjTx2rrE43TNF3yCf3Nf%2BWE2OaAA%2Bo3zKEcIODH7A80EpjpAiu9heCb0uDg%2FOrnHFuNTeLxz9uY%2FiLQFLIlD8nBSrFsn1kndwtoVEvEPZsE50MuSgZ3u7%2B2BjXoT0bng%3D%3D&u2=2Nv5FTnQGUT78rgm&width=580' },
+    { id:42, brand:'Swarovski', name:'Gema 오버사이즈 반지 화이트', usd:119, krw:158000, discount:0,  rating:4.7, reviews:543,  badge:'new',  category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=5C0d2Ykj%2BBGGFbMoup9CKNVqQHas5cHuIxMbGUvLEWhS4uN8ZaCPWqumbBcaPdmUHuOPrizQW8S0rZ374RdAGgNYityW%2FTp1K3SsV0dYYq7emutrUm6r9cucStiK4iQr8tbahmrz325rBNA0rWMcs4dPG58x8KyS9JmRXIyt%2FiVH8cstO2TGyf7JPQRzn%2F3NNLGR572Ho9IEwVybYNXjMwevqi%2FMnUePvTn3v1SoVJdkJ9lL47wIXiyBhTB%2BSPn6flwGCNYmqXmvy0xpVw%3D%3D&u2=SYeViuVN5RtKa1Qj&width=580' },
+    { id:43, brand:'Swarovski', name:'Angelic 솔리테어 반지 실버', usd:79,  krw:105000, discount:0,  rating:4.6, reviews:1087, badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=WPEfn1r8iVO3zNh%2Fc4Sgl9qARfIZOh5TakJcASQR2riHXgIq5o4iqmujcU5V7vra2G1xQZ96xRXfvxNSdfQ76tQDTk9L%2B4l30Ev%2B35H8TgzTTWuA75Q7wXypagYAknSd%2BbhDlLEDJ8y5vL0TaeOSIKMDz7DNdg44rybfBDzXs%2F1wKUdVTF4ax6tAu7a%2BNgXamJLbHqyv1bUDwDwsS50B%2B0bfesVNgKVOrJS3Zu8aPYpsOFRLAACbYcO6I0%2FxoRgCM7s9tM5YuoUNZ1XIB2Y0JZSy5vzSWkF1341%2FGAc%3D&u2=x%2F41hIKR8xRYdBD%2F&width=580' },
+    { id:44, brand:'Swarovski', name:'Matrix 크리스탈 밴드 반지', usd:99,  krw:132000, discount:5,  rating:4.8, reviews:789,  badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=m38TuqtDDwI0R35actsT7wIBo9z5ZKhGgraoWtFudgtQfH%2Bm%2F8WiAOkD%2FWQcfjNoc7dp39TO4gxOmIR7%2FJObZnLWHkNgznY%2BcA%3D%3D&u2=FsuQyBAikGE2bdDL&width=2560' },
+    { id:45, brand:'Swarovski', name:'Constella 별자리 반지 골드플레이티드', usd:109, krw:145000, discount:0, rating:4.7, reviews:456,  badge:'new',  category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=Aj6o%2BknXuItUMvN4SuLhke69zvjz1rH8uaustV55JV6v%2BQcl4OyGw81uR2TmOMFs8YAPBdt%2FXjrwS1pXhYSMSyaBLTrBNcsQspfSukpUTqf4jsS9p5KuEsluB3qbQQ9z%2BcaOTAmYEj%2FoA%2FEG3P0zq1NNJVGJDz4BK9ZWGc362e9&u2=K%2FNtHqFA8B9tazLi&width=580' },
+  ],
+
+  premium_necklace: [
+    { id:50, brand:'Swarovski', name:'Angelic 라운드컷 목걸이 로듐', usd:89,  krw:118000, discount:15, rating:4.8, reviews:2341, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=WPEfn1r8iVO3zNh%2Fc4Sgl9qARfIZOh5TakJcASQR2riHXgIq5o4iqmujcU5V7vra2G1xQZ96xRXfvxNSdfQ76tQDTk9L%2B4l30Ev%2B35H8TgzTTWuA75Q7wXypagYAknSd%2BbhDlLEDJ8y5vL0TaeOSIKMDz7DNdg44rybfBDzXs%2F1wKUdVTF4ax6tAu7a%2BNgXamJLbHqyv1bUDwDwsS50B%2B0bfesVNgKVOrJS3Zu8aPYpsOFRLAACbYcO6I0%2FxoRgCM7s9tM5YuoUNZ1XIB2Y0JZSy5vzSWkF1341%2FGAc%3D&u2=x%2F41hIKR8xRYdBD%2F&width=580' },
+    { id:51, brand:'Swarovski', name:'Matrix 테니스 목걸이 크리스탈', usd:149, krw:198000, discount:0,  rating:4.7, reviews:1123, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=gk9z6WxUiNiwUchN1Sl0KJrYsAY4qxyihnwBUeZ%2BaSkWROAYvTFDpINwqkmeV7OzXTIXjqXAGE1YUyOF1qOHx%2B00%2F4zKsTyNqqaWRJavWaQ7wjD9mEYWe5Xfba0mc%2BAko6cHOx6Z%2BtgtJG27MywjTx2rrE43TNF3yCf3Nf%2BWE2OaAA%2Bo3zKEcIODH7A80EpjpAiu9heCb0uDg%2FOrnHFuNTeLxz9uY%2FiLQFLIlD8nBSrFsn1kndwtoVEvEPZsE50MuSgZ3u7%2B2BjXoT0bng%3D%3D&u2=2Nv5FTnQGUT78rgm&width=580' },
+    { id:52, brand:'Swarovski', name:'Gema 믹스컷 레이어드 목걸이', usd:129, krw:172000, discount:0,  rating:4.7, reviews:892,  badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=5C0d2Ykj%2BBGGFbMoup9CKNVqQHas5cHuIxMbGUvLEWhS4uN8ZaCPWqumbBcaPdmUHuOPrizQW8S0rZ374RdAGgNYityW%2FTp1K3SsV0dYYq7emutrUm6r9cucStiK4iQr8tbahmrz325rBNA0rWMcs4dPG58x8KyS9JmRXIyt%2FiVH8cstO2TGyf7JPQRzn%2F3NNLGR572Ho9IEwVybYNXjMwevqi%2FMnUePvTn3v1SoVJdkJ9lL47wIXiyBhTB%2BSPn6flwGCNYmqXmvy0xpVw%3D%3D&u2=SYeViuVN5RtKa1Qj&width=580' },
+    { id:53, brand:'Swarovski', name:'Angelic 로즈골드 라운드컷 목걸이', usd:99,  krw:132000, discount:12, rating:4.8, reviews:1567, badge:'sale', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=ylmTeYoG%2FgSAyweMNWUb3fPHR3LBSOyj%2F4afDjw%2FRny7ICXg3gt73PkaNSZKrms1b3AEFEPuDlegc4aDQsdiygZwB9wxs6J%2FK0CSofoSbPwDOe00AabaGds6M7jEuzDIjq7DV5MNuGXbVbLMTZFr6FK18BQ5ugKQD2v%2FwcY7yIhzd6mH881w89Ovd06r4J8nSSlJ6gI9ePIoRdbsBfJFuhzZF33lFJD7s5fKkuTQnwYMBOr63VAWIPWqZxsgJurN3SDHvK38A1%2BpfnNRbUAv2X%2FsGstiSQ%3D%3D&u2=qNbErHnotBMigGtj&width=580' },
+    { id:54, brand:'Swarovski', name:'Matrix 크리스탈 펄 목걸이 실버', usd:159, krw:212000, discount:0,  rating:4.6, reviews:456,  badge:'new',  category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=m38TuqtDDwI0R35actsT7wIBo9z5ZKhGgraoWtFudgtQfH%2Bm%2F8WiAOkD%2FWQcfjNoc7dp39TO4gxOmIR7%2FJObZnLWHkNgznY%2BcA%3D%3D&u2=FsuQyBAikGE2bdDL&width=2560' },
+    { id:55, brand:'Swarovski', name:'Constella 별자리 목걸이 골드', usd:139, krw:185000, discount:0,  rating:4.7, reviews:321,  badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=Aj6o%2BknXuItUMvN4SuLhke69zvjz1rH8uaustV55JV6v%2BQcl4OyGw81uR2TmOMFs8YAPBdt%2FXjrwS1pXhYSMSyaBLTrBNcsQspfSukpUTqf4jsS9p5KuEsluB3qbQQ9z%2BcaOTAmYEj%2FoA%2FEG3P0zq1NNJVGJDz4BK9ZWGc362e9&u2=K%2FNtHqFA8B9tazLi&width=580' },
+  ],
+
+  premium_earring: [
+    { id:60, brand:'Swarovski', name:'Angelic 라운드 이어링 로듐', usd:75,  krw:99800,  discount:0,  rating:4.8, reviews:1876, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=WPEfn1r8iVO3zNh%2Fc4Sgl9qARfIZOh5TakJcASQR2riHXgIq5o4iqmujcU5V7vra2G1xQZ96xRXfvxNSdfQ76tQDTk9L%2B4l30Ev%2B35H8TgzTTWuA75Q7wXypagYAknSd%2BbhDlLEDJ8y5vL0TaeOSIKMDz7DNdg44rybfBDzXs%2F1wKUdVTF4ax6tAu7a%2BNgXamJLbHqyv1bUDwDwsS50B%2B0bfesVNgKVOrJS3Zu8aPYpsOFRLAACbYcO6I0%2FxoRgCM7s9tM5YuoUNZ1XIB2Y0JZSy5vzSWkF1341%2FGAc%3D&u2=x%2F41hIKR8xRYdBD%2F&width=580' },
+    { id:61, brand:'Swarovski', name:'Gema 스퀘어컷 드롭 이어링', usd:99,  krw:132000, discount:10, rating:4.7, reviews:1234, badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=5C0d2Ykj%2BBGGFbMoup9CKNVqQHas5cHuIxMbGUvLEWhS4uN8ZaCPWqumbBcaPdmUHuOPrizQW8S0rZ374RdAGgNYityW%2FTp1K3SsV0dYYq7emutrUm6r9cucStiK4iQr8tbahmrz325rBNA0rWMcs4dPG58x8KyS9JmRXIyt%2FiVH8cstO2TGyf7JPQRzn%2F3NNLGR572Ho9IEwVybYNXjMwevqi%2FMnUePvTn3v1SoVJdkJ9lL47wIXiyBhTB%2BSPn6flwGCNYmqXmvy0xpVw%3D%3D&u2=SYeViuVN5RtKa1Qj&width=580' },
+    { id:62, brand:'Swarovski', name:'Matrix 스터드 이어링 화이트', usd:89,  krw:118000, discount:0,  rating:4.6, reviews:987,  badge:'sale', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=gk9z6WxUiNiwUchN1Sl0KJrYsAY4qxyihnwBUeZ%2BaSkWROAYvTFDpINwqkmeV7OzXTIXjqXAGE1YUyOF1qOHx%2B00%2F4zKsTyNqqaWRJavWaQ7wjD9mEYWe5Xfba0mc%2BAko6cHOx6Z%2BtgtJG27MywjTx2rrE43TNF3yCf3Nf%2BWE2OaAA%2Bo3zKEcIODH7A80EpjpAiu9heCb0uDg%2FOrnHFuNTeLxz9uY%2FiLQFLIlD8nBSrFsn1kndwtoVEvEPZsE50MuSgZ3u7%2B2BjXoT0bng%3D%3D&u2=2Nv5FTnQGUT78rgm&width=580' },
+    { id:63, brand:'Swarovski', name:'Angelic 크리스탈 훕 이어링 로즈골드', usd:85,  krw:113000, discount:15, rating:4.8, reviews:1456, badge:'best', category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=ylmTeYoG%2FgSAyweMNWUb3fPHR3LBSOyj%2F4afDjw%2FRny7ICXg3gt73PkaNSZKrms1b3AEFEPuDlegc4aDQsdiygZwB9wxs6J%2FK0CSofoSbPwDOe00AabaGds6M7jEuzDIjq7DV5MNuGXbVbLMTZFr6FK18BQ5ugKQD2v%2FwcY7yIhzd6mH881w89Ovd06r4J8nSSlJ6gI9ePIoRdbsBfJFuhzZF33lFJD7s5fKkuTQnwYMBOr63VAWIPWqZxsgJurN3SDHvK38A1%2BpfnNRbUAv2X%2FsGstiSQ%3D%3D&u2=qNbErHnotBMigGtj&width=580' },
+    { id:64, brand:'Swarovski', name:'Constella 별 귀걸이 골드플레이티드', usd:109, krw:145000, discount:0,  rating:4.7, reviews:654,  badge:'new',  category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=Aj6o%2BknXuItUMvN4SuLhke69zvjz1rH8uaustV55JV6v%2BQcl4OyGw81uR2TmOMFs8YAPBdt%2FXjrwS1pXhYSMSyaBLTrBNcsQspfSukpUTqf4jsS9p5KuEsluB3qbQQ9z%2BcaOTAmYEj%2FoA%2FEG3P0zq1NNJVGJDz4BK9ZWGc362e9&u2=K%2FNtHqFA8B9tazLi&width=580' },
+    { id:65, brand:'Swarovski', name:'Gema 비대칭 드롭 이어링 화이트', usd:119, krw:158000, discount:0,  rating:4.5, reviews:432,  badge:'',     category:'jewelry',
+      img:'https://sspark.genspark.ai/cfimages?u1=m38TuqtDDwI0R35actsT7wIBo9z5ZKhGgraoWtFudgtQfH%2Bm%2F8WiAOkD%2FWQcfjNoc7dp39TO4gxOmIR7%2FJObZnLWHkNgznY%2BcA%3D%3D&u2=FsuQyBAikGE2bdDL&width=2560' },
+  ],
+};
+
+// ============================================================
+// SCENARIO DEFINITIONS (3 Depth)
+// ============================================================
+
+const SCENARIOS = {
+  root: {
+    message: '고객님의 최근 관심 상품을 분석했어요',
+    products: 'default',
+    title: '신세계 추천 상품',
+    chips: [
+      { emoji:'🎁', text:'선물 고민 해결! 인기 선물 추천',         next:'gift',      highlight:true },
+      { emoji:'✨', text:'지금 가장 잘 어울리는 상품 보기',         next:'trending',  highlight:false },
+      { emoji:'💎', text:'고객님들이 함께 많이 담은 상품',          next:'together',  highlight:false },
+      { emoji:'🔥', text:'이번 달 가장 많이 구매된 상품',           next:'monthly',   highlight:false },
+      { emoji:'🏆', text:'후기가 좋은 베스트 아이템',              next:'best',      highlight:false },
+    ]
+  },
+  gift: {
+    message: '최근 많이 찾는 선물 위주로 준비했어요',
+    products: 'gift_main',
+    title: '인기 선물 추천',
+    breadcrumb: ['🎁 선물 추천'],
+    chips: [
+      { emoji:'👩', text:'여성 선물 추천',   next:'gift_women', highlight:true },
+      { emoji:'👨', text:'남성 선물 추천',   next:'gift_men',   highlight:false },
+      { emoji:'💑', text:'커플 선물 추천',   next:'gift_couple',highlight:false },
+    ]
+  },
+  gift_women: {
+    message: '비슷한 취향 고객들이 선택한 여성 선물이에요',
+    products: 'gift_women',
+    title: '여성 선물 추천',
+    breadcrumb: ['🎁 선물', '👩 여성'],
+    chips: [
+      { emoji:'💰', text:'10만원 이하',  next:'women_under10', highlight:false },
+      { emoji:'💳', text:'20만원 이하',  next:'women_under20', highlight:false },
+      { emoji:'👑', text:'프리미엄 선물', next:'gift_premium',  highlight:true },
+    ]
+  },
+  gift_men: {
+    message: '여행 일정에 맞춰 추천해드릴게요',
+    products: 'default',
+    title: '남성 선물 추천',
+    breadcrumb: ['🎁 선물', '👨 남성'],
+    chips: [
+      { emoji:'⌚', text:'시계 선물',      next:'men_watch',    highlight:true },
+      { emoji:'🖊️', text:'펜·지갑 선물',  next:'men_pen',      highlight:false },
+      { emoji:'👑', text:'프리미엄 선물',  next:'gift_premium', highlight:false },
+    ]
+  },
+  gift_couple: {
+    message: '커플에게 특별한 순간을 선물하세요',
+    products: 'gift_women',
+    title: '커플 선물 추천',
+    breadcrumb: ['🎁 선물', '💑 커플'],
+    chips: [
+      { emoji:'💍', text:'커플 반지',      next:'premium_ring',  highlight:true },
+      { emoji:'📿', text:'커플 목걸이',    next:'premium_necklace', highlight:false },
+      { emoji:'💑', text:'매칭 세트',      next:'gift_premium', highlight:false },
+    ]
+  },
+  gift_premium: {
+    message: '프리미엄 고객님을 위한 특별한 큐레이션이에요',
+    products: 'gift_premium',
+    title: '프리미엄 선물 컬렉션',
+    breadcrumb: ['🎁 선물', '👩 여성', '👑 프리미엄'],
+    chips: [
+      { emoji:'💍', text:'반지',   next:'premium_ring',     highlight:true },
+      { emoji:'📿', text:'목걸이', next:'premium_necklace', highlight:false },
+      { emoji:'💎', text:'귀걸이', next:'premium_earring',  highlight:false },
+    ]
+  },
+  premium_ring: {
+    message: '특별한 날을 더욱 빛나게 해줄 반지 컬렉션',
+    products: 'premium_ring',
+    title: '프리미엄 반지',
+    breadcrumb: ['프리미엄', '💍 반지'],
+    chips: [
+      { emoji:'✨', text:'솔리테어 스타일',  next:'root',         highlight:false },
+      { emoji:'💍', text:'커플 반지 추천',   next:'gift_couple',  highlight:true },
+      { emoji:'🔙', text:'처음으로 돌아가기', next:'root',         highlight:false },
+    ]
+  },
+  premium_necklace: {
+    message: '우아함과 세련됨을 담은 목걸이 컬렉션',
+    products: 'premium_necklace',
+    title: '프리미엄 목걸이',
+    breadcrumb: ['프리미엄', '📿 목걸이'],
+    chips: [
+      { emoji:'✨', text:'레이어드 스타일',  next:'root',            highlight:false },
+      { emoji:'💎', text:'크리스탈 목걸이', next:'premium_necklace', highlight:true },
+      { emoji:'🔙', text:'처음으로 돌아가기', next:'root',            highlight:false },
+    ]
+  },
+  premium_earring: {
+    message: '얼굴을 환하게 빛내줄 귀걸이 컬렉션',
+    products: 'premium_earring',
+    title: '프리미엄 귀걸이',
+    breadcrumb: ['프리미엄', '💎 귀걸이'],
+    chips: [
+      { emoji:'✨', text:'스터드 스타일',   next:'root',           highlight:false },
+      { emoji:'💎', text:'드롭 이어링',     next:'premium_earring', highlight:true },
+      { emoji:'🔙', text:'처음으로 돌아가기', next:'root',           highlight:false },
+    ]
+  },
+  trending: {
+    message: '지금 이 시간 가장 많이 찾는 상품이에요',
+    products: 'gift_women',
+    title: '트렌딩 상품',
+    breadcrumb: ['✨ 트렌딩'],
+    chips: [
+      { emoji:'🎁', text:'선물 추천으로',    next:'gift',      highlight:false },
+      { emoji:'💎', text:'프리미엄 보기',    next:'gift_premium', highlight:true },
+      { emoji:'🔙', text:'처음으로',         next:'root',      highlight:false },
+    ]
+  },
+  together: {
+    message: '함께 구매하면 더 좋은 상품들을 모았어요',
+    products: 'gift_main',
+    title: '함께 많이 담은 상품',
+    breadcrumb: ['💎 함께 구매'],
+    chips: [
+      { emoji:'📿', text:'목걸이 + 귀걸이 세트', next:'premium_necklace', highlight:true },
+      { emoji:'💍', text:'반지 + 목걸이 세트',   next:'gift_couple',     highlight:false },
+      { emoji:'🔙', text:'처음으로',              next:'root',            highlight:false },
+    ]
+  },
+  monthly: {
+    message: '이번 달 면세점에서 가장 인기 있는 상품이에요',
+    products: 'gift_premium',
+    title: '이달의 베스트',
+    breadcrumb: ['🔥 이달의 베스트'],
+    chips: [
+      { emoji:'🎁', text:'선물 추천',     next:'gift',      highlight:false },
+      { emoji:'💎', text:'프리미엄',      next:'gift_premium', highlight:true },
+      { emoji:'🔙', text:'처음으로',      next:'root',      highlight:false },
+    ]
+  },
+  best: {
+    message: '실제 구매 고객들의 높은 평점을 받은 상품들이에요',
+    products: 'gift_main',
+    title: '베스트 아이템',
+    breadcrumb: ['🏆 베스트'],
+    chips: [
+      { emoji:'🎁', text:'선물 추천',     next:'gift',      highlight:false },
+      { emoji:'💎', text:'프리미엄',      next:'gift_premium', highlight:true },
+      { emoji:'🔙', text:'처음으로',      next:'root',      highlight:false },
+    ]
+  },
+  women_under10: {
+    message: '10만원 이하로 받는 사람도 기뻐할 선물이에요',
+    products: 'premium_earring',
+    title: '여성 선물 10만원 이하',
+    breadcrumb: ['선물', '여성', '💰 10만원↓'],
+    chips: [
+      { emoji:'📿', text:'목걸이 추천',   next:'premium_necklace', highlight:true },
+      { emoji:'💎', text:'귀걸이 추천',   next:'premium_earring',  highlight:false },
+      { emoji:'🔙', text:'이전으로',      next:'gift_women',       highlight:false },
+    ]
+  },
+  women_under20: {
+    message: '20만원 이하 베스트셀러 선물 컬렉션이에요',
+    products: 'gift_women',
+    title: '여성 선물 20만원 이하',
+    breadcrumb: ['선물', '여성', '💳 20만원↓'],
+    chips: [
+      { emoji:'📿', text:'목걸이 추천',   next:'premium_necklace', highlight:true },
+      { emoji:'💍', text:'반지 추천',     next:'premium_ring',     highlight:false },
+      { emoji:'🔙', text:'이전으로',      next:'gift_women',       highlight:false },
+    ]
+  },
+  men_watch: {
+    message: '품격 있는 남성을 위한 시계 컬렉션이에요',
+    products: 'default',
+    title: '남성 시계 선물',
+    breadcrumb: ['선물', '남성', '⌚ 시계'],
+    chips: [
+      { emoji:'👑', text:'프리미엄 시계',  next:'gift_premium', highlight:true },
+      { emoji:'💰', text:'가성비 시계',    next:'monthly',      highlight:false },
+      { emoji:'🔙', text:'이전으로',       next:'gift_men',     highlight:false },
+    ]
+  },
+  men_pen: {
+    message: '성공한 남성에게 어울리는 펜 선물이에요',
+    products: 'gift_main',
+    title: '남성 펜·지갑 선물',
+    breadcrumb: ['선물', '남성', '🖊️ 펜'],
+    chips: [
+      { emoji:'✒️', text:'몽블랑 만년필',  next:'gift_premium', highlight:true },
+      { emoji:'💼', text:'지갑 선물',      next:'monthly',      highlight:false },
+      { emoji:'🔙', text:'이전으로',       next:'gift_men',     highlight:false },
+    ]
+  },
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentScenario = 'root';
+let scenarioHistory = [];
+let sheetExpanded = false;
+let compareMode = false;
+let selectedForCompare = [];
+let wishList = new Set();
+let recentlyViewed = [];
+let compareProducts = [null, null];
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  renderProducts(PRODUCTS.default);
+  renderChips(SCENARIOS.root.chips);
+  setupSheetDrag();
+  setupTimeUpdate();
+});
+
+function setupTimeUpdate() {
+  const el = document.querySelector('.status-time');
+  const update = () => {
+    const now = new Date();
+    el.textContent = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+  };
+  update();
+  setInterval(update, 60000);
+}
+
+// ============================================================
+// PRODUCT RENDERING
+// ============================================================
+function getPriceTier(usd) {
+  if (usd >= 500) return '<span class="price-tier tier-luxury">💎 럭셔리</span>';
+  if (usd >= 150) return '<span class="price-tier tier-mid">✨ 프리미엄</span>';
+  return '<span class="price-tier tier-value">🌟 베스트밸류</span>';
+}
+
+function getBrandEmoji(brand) {
+  const map = { 'Swarovski':'💎', 'Tissot':'⌚', 'Montblanc':'✒️', 'Pandora':'📿', 'Stonehenge':'💫', 'Gucci':'👜', 'Ferragamo':'👠' };
+  return map[brand] || '✨';
+}
+
+function renderProducts(products) {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = '';
+  
+  products.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'product-card' + (selectedForCompare.includes(p.id) ? ' selected-for-compare' : '');
+    card.dataset.id = p.id;
+    card.style.animationDelay = (i * 0.045) + 's';
+    
+    const isWished = wishList.has(p.id);
+    const stars = renderStars(p.rating);
+    const badgeHTML = p.badge ? `<span class="product-badge badge-${p.badge}">${p.badge === 'new' ? 'NEW' : p.badge === 'best' ? 'BEST' : 'SALE'}</span>` : '';
+    const emoji = getBrandEmoji(p.brand);
+    
+    card.innerHTML = `
+      <div class="product-image-wrap">
+        ${badgeHTML}
+        <img class="product-image" src="${p.img}" alt="${p.name}" loading="lazy"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div class="product-image-placeholder" style="display:none; position:absolute; inset:0;">
+          <span class="placeholder-emoji">${emoji}</span>
+          <span class="placeholder-brand">${p.brand}</span>
+        </div>
+        <button class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWish(event, ${p.id})">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="${isWished ? '#E04B4B' : 'none'}" stroke="${isWished ? '#E04B4B' : '#888'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="product-brand">${p.brand}</div>
+      <div class="product-name">${p.name}</div>
+      <div class="product-price-wrap">
+        <div style="display:flex; align-items:baseline; gap:4px;">
+          <span class="price-usd">$${p.usd.toLocaleString()}</span>
+          ${p.discount > 0 ? `<span class="price-discount">-${p.discount}%</span>` : ''}
+        </div>
+        <span class="price-krw">₩${p.krw.toLocaleString()}</span>
+      </div>
+      <div class="rating-wrap">
+        ${stars}
+        <span class="rating-num">(${p.reviews.toLocaleString()})</span>
+      </div>
+    `;
+    
+    card.onclick = (e) => {
+      if (e.target.closest('.wish-btn')) return;
+      if (compareMode) {
+        handleCompareSelect(p);
+      } else {
+        openDetailModal(p);
+        addToRecentlyViewed(p);
+      }
+    };
+    
+    grid.appendChild(card);
+  });
+}
+
+function renderStars(rating) {
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    html += `<span class="${i <= Math.floor(rating) ? 'star-filled' : 'star-empty'}">★</span>`;
+  }
+  return html;
+}
+
+// ============================================================
+// CHIP RENDERING
+// ============================================================
+function renderChips(chips) {
+  const container = document.getElementById('recoChips');
+  container.innerHTML = '';
+  
+  chips.forEach((chip, i) => {
+    const el = document.createElement('button');
+    el.className = 'reco-chip' + (chip.highlight ? ' highlighted' : '');
+    el.style.animationDelay = (i * 0.05) + 's';
+    el.innerHTML = `
+      <span class="chip-emoji">${chip.emoji}</span>
+      <span class="chip-text">${chip.text}</span>
+      <span class="chip-arrow">›</span>
+    `;
+    el.onclick = (e) => {
+      // Ripple effect
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      const rect = el.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+      ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+      el.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+      
+      executeScenario(chip.next);
+    };
+    container.appendChild(el);
+  });
+}
+
+// ============================================================
+// SCENARIO EXECUTION
+// ============================================================
+function executeScenario(scenarioKey) {
+  const scenario = SCENARIOS[scenarioKey];
+  if (!scenario) return;
+  
+  // Save history
+  if (currentScenario !== scenarioKey) {
+    scenarioHistory.push(currentScenario);
+  }
+  
+  currentScenario = scenarioKey;
+  
+  // Show loading
+  showLoading();
+  
+  setTimeout(() => {
+    hideLoading();
+    
+    // Update products
+    const products = PRODUCTS[scenario.products] || PRODUCTS.default;
+    renderProducts(products);
+    
+    // Update section title
+    document.getElementById('sectionTitle').textContent = scenario.title;
+    document.getElementById('sectionCount').textContent = `상품 ${products.length}개`;
+    
+    // Update AI message
+    updateAIMessage(scenario.message);
+    
+    // Update breadcrumb
+    updateBreadcrumb(scenario.breadcrumb);
+    
+    // Update context banner
+    updateContextBanner(scenarioKey, scenario.message);
+    
+    // Update chips
+    renderChips(scenario.chips);
+    
+    // Scroll to top
+    document.getElementById('scrollContent').scrollTop = 0;
+    
+    // Collapse sheet after selection
+    if (sheetExpanded) {
+      collapseSheet();
+    }
+    
+  }, 700);
+}
+
+function updateAIMessage(msg) {
+  const el = document.getElementById('aiMessage');
+  el.style.opacity = 0;
+  setTimeout(() => {
+    el.innerHTML = msg + ` <span class="thinking-dots"><span class="thinking-dot"></span><span class="thinking-dot"></span><span class="thinking-dot"></span></span>`;
+    el.style.opacity = 1;
+    el.style.transition = 'opacity 0.3s';
+  }, 200);
+}
+
+function updateBreadcrumb(crumbs) {
+  const area = document.getElementById('breadcrumbArea');
+  if (!crumbs || crumbs.length === 0) {
+    area.style.display = 'none';
+    return;
+  }
+  
+  area.style.display = 'flex';
+  area.innerHTML = '';
+  
+  crumbs.forEach((c, i) => {
+    if (i > 0) {
+      const sep = document.createElement('span');
+      sep.className = 'breadcrumb-sep';
+      sep.textContent = '›';
+      area.appendChild(sep);
+    }
+    const item = document.createElement('span');
+    item.className = 'breadcrumb-item' + (i === crumbs.length - 1 ? ' current' : '');
+    item.textContent = c;
+    area.appendChild(item);
+  });
+}
+
+function updateContextBanner(key, message) {
+  const banner = document.getElementById('aiContextBanner');
+  const text = document.getElementById('aiContextText');
+  
+  banner.style.animation = 'none';
+  banner.offsetHeight; // reflow
+  banner.style.animation = 'bannerSlide 0.5s cubic-bezier(0.4,0,0.2,1)';
+  
+  const messages = {
+    gift: '선물 추천을 위해 <strong>최근 구매 트렌드</strong>를 분석했어요',
+    gift_women: '<strong>여성 고객들이 가장 선호하는</strong> 선물을 모았어요',
+    gift_premium: '<strong>프리미엄 큐레이션</strong>으로 특별한 선물을 찾아드려요',
+    premium_ring: '<strong>반지 전문 큐레이터</strong>가 엄선한 컬렉션이에요',
+    premium_necklace: '가장 <strong>인기 있는 목걸이</strong> 라인업을 준비했어요',
+    premium_earring: '얼굴을 빛내줄 <strong>귀걸이 컬렉션</strong>이에요',
+  };
+  
+  text.innerHTML = messages[key] || `<strong>AI 에이전트</strong>가 ${message}`;
+}
+
+function goBack() {
+  if (scenarioHistory.length > 0) {
+    const prev = scenarioHistory.pop();
+    const scenario = SCENARIOS[prev];
+    if (!scenario) return;
+    currentScenario = prev;
+    showLoading();
+    setTimeout(() => {
+      hideLoading();
+      renderProducts(PRODUCTS[scenario.products] || PRODUCTS.default);
+      document.getElementById('sectionTitle').textContent = scenario.title;
+      document.getElementById('sectionCount').textContent = `상품 ${(PRODUCTS[scenario.products]||PRODUCTS.default).length}개`;
+      updateAIMessage(scenario.message);
+      updateBreadcrumb(scenario.breadcrumb);
+      renderChips(scenario.chips);
+      document.getElementById('scrollContent').scrollTop = 0;
+    }, 500);
+  }
+}
+
+// ============================================================
+// BOTTOM SHEET LOGIC
+// ============================================================
+function toggleSheet() {
+  if (sheetExpanded) {
+    collapseSheet();
+  } else {
+    expandSheet();
+  }
+}
+
+function expandSheet() {
+  const sheet = document.getElementById('bottomSheet');
+  sheet.classList.remove('collapsed');
+  sheet.classList.add('expanded');
+  sheetExpanded = true;
+  
+  const closeBtn = document.getElementById('closeBtn');
+  closeBtn.querySelector('svg').innerHTML = '<polyline points="6 9 12 15 18 9"/>';
+  
+  document.getElementById('backBtn').style.display = scenarioHistory.length > 0 ? 'flex' : 'none';
+}
+
+function collapseSheet() {
+  const sheet = document.getElementById('bottomSheet');
+  sheet.classList.remove('expanded');
+  sheet.classList.add('collapsed');
+  sheetExpanded = false;
+  
+  const closeBtn = document.getElementById('closeBtn');
+  closeBtn.querySelector('svg').innerHTML = '<polyline points="18 15 12 9 6 15"/>';
+}
+
+// ============================================================
+// SHEET DRAG
+// ============================================================
+function setupSheetDrag() {
+  const sheet = document.getElementById('bottomSheet');
+  const handle = document.getElementById('sheetHandleArea');
+  
+  let startY = 0;
+  let startTransform = 0;
+  let isDragging = false;
+  
+  const getTranslateY = () => {
+    const style = window.getComputedStyle(sheet);
+    const matrix = new DOMMatrix(style.transform);
+    return matrix.m42;
+  };
+  
+  handle.addEventListener('touchstart', (e) => {
+    startY = e.touches[0].clientY;
+    isDragging = true;
+    sheet.style.transition = 'none';
+  }, { passive: true });
+  
+  handle.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    const dy = e.touches[0].clientY - startY;
+    const currentTranslate = sheetExpanded ? 0 : sheet.offsetHeight - 220;
+    const newTranslate = Math.max(0, Math.min(sheet.offsetHeight - 80, currentTranslate + dy));
+    sheet.style.transform = `translateY(${newTranslate}px)`;
+  }, { passive: true });
+  
+  handle.addEventListener('touchend', (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+    sheet.style.transition = '';
+    
+    const dy = e.changedTouches[0].clientY - startY;
+    if (dy > 60) {
+      collapseSheet();
+    } else if (dy < -60) {
+      expandSheet();
+    } else {
+      if (sheetExpanded) expandSheet(); else collapseSheet();
+    }
+  });
+  
+  handle.addEventListener('click', () => {
+    toggleSheet();
+  });
+}
+
+// ============================================================
+// LOADING
+// ============================================================
+function showLoading() {
+  document.getElementById('loadingOverlay').classList.add('visible');
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('visible');
+}
+
+// ============================================================
+// WISH
+// ============================================================
+function toggleWish(e, id) {
+  e.stopPropagation();
+  const btn = e.currentTarget;
+  
+  if (wishList.has(id)) {
+    wishList.delete(id);
+    btn.classList.remove('active');
+    btn.querySelector('svg').setAttribute('fill', 'none');
+    btn.querySelector('svg').setAttribute('stroke', '#888');
+    showToast('찜 해제되었어요');
+  } else {
+    wishList.add(id);
+    btn.classList.add('active');
+    btn.querySelector('svg').setAttribute('fill', '#E04B4B');
+    btn.querySelector('svg').setAttribute('stroke', '#E04B4B');
+    showToast('♥ 찜 목록에 추가되었어요');
+    
+    // Heart animation
+    btn.style.transform = 'scale(1.4)';
+    setTimeout(() => { btn.style.transform = ''; }, 300);
+  }
+}
+
+// ============================================================
+// RECENTLY VIEWED
+// ============================================================
+function addToRecentlyViewed(product) {
+  recentlyViewed = recentlyViewed.filter(p => p.id !== product.id);
+  recentlyViewed.unshift({ ...product, viewedAt: new Date() });
+  if (recentlyViewed.length > 10) recentlyViewed = recentlyViewed.slice(0, 10);
+}
+
+// ============================================================
+// COMPARE MODE
+// ============================================================
+function toggleCompareMode() {
+  compareMode = !compareMode;
+  const btn = document.getElementById('compareBtn');
+  const banner = document.getElementById('compareModeBanner');
+  
+  if (compareMode) {
+    btn.classList.add('active');
+    banner.classList.add('visible');
+    selectedForCompare = [];
+    updateCompareBannerText();
+    showToast('비교할 상품 2개를 선택하세요');
+    collapseSheet();
+  } else {
+    cancelCompareMode();
+  }
+}
+
+function cancelCompareMode() {
+  compareMode = false;
+  selectedForCompare = [];
+  document.getElementById('compareBtn').classList.remove('active');
+  document.getElementById('compareModeBanner').classList.remove('visible');
+  
+  // Remove selection highlights
+  document.querySelectorAll('.product-card.selected-for-compare').forEach(el => {
+    el.classList.remove('selected-for-compare');
+    el.querySelector('.product-card::before') && el.querySelector('.product-card::before').remove();
+  });
+  
+  // Re-render to clear selections
+  const products = PRODUCTS[SCENARIOS[currentScenario]?.products] || PRODUCTS.default;
+  renderProducts(products);
+}
+
+function handleCompareSelect(product) {
+  if (selectedForCompare.includes(product.id)) {
+    selectedForCompare = selectedForCompare.filter(id => id !== product.id);
+  } else {
+    if (selectedForCompare.length >= 2) {
+      showToast('최대 2개까지만 선택할 수 있어요');
+      return;
+    }
+    selectedForCompare.push(product.id);
+  }
+  
+  // Re-render
+  const products = PRODUCTS[SCENARIOS[currentScenario]?.products] || PRODUCTS.default;
+  renderProducts(products);
+  updateCompareBannerText();
+  
+  if (selectedForCompare.length === 2) {
+    setTimeout(() => {
+      cancelCompareMode();
+      showCompareModal();
+    }, 400);
+  }
+}
+
+function updateCompareBannerText() {
+  document.getElementById('compareModeText').textContent = 
+    `비교할 상품 2개를 선택하세요 (${selectedForCompare.length}/2)`;
+}
+
+function showCompareModal() {
+  const allProducts = Object.values(PRODUCTS).flat();
+  const p1 = allProducts.find(p => p.id === selectedForCompare[0]);
+  const p2 = allProducts.find(p => p.id === selectedForCompare[1]);
+  
+  compareProducts = [p1, p2];
+  renderCompareSlots();
+  renderCompareTable();
+  openModal('compareModal');
+}
+
+function renderCompareSlots() {
+  [0, 1].forEach(i => {
+    const slot = document.getElementById(`compareSlot${i}`);
+    const p = compareProducts[i];
+    if (p) {
+      slot.className = 'compare-product-card selected';
+      slot.innerHTML = `
+        <img class="compare-product-img" src="${p.img}" alt="${p.name}" onerror="this.style.background='#f0ebe3'">
+        <div class="compare-product-brand">${p.brand}</div>
+        <div class="compare-product-name">${p.name.slice(0,20)}...</div>
+        <button class="compare-remove" onclick="removeCompareProduct(${i})">✕</button>
+      `;
+    } else {
+      slot.className = 'compare-product-card';
+      slot.innerHTML = `
+        <div style="font-size:28px; color:#D0C9BE;">+</div>
+        <div style="font-size:11px; color:#999; margin-top:4px;">상품 선택</div>
+      `;
+    }
+  });
+}
+
+function removeCompareProduct(idx) {
+  compareProducts[idx] = null;
+  renderCompareSlots();
+  document.getElementById('compareTableWrap').style.display = 'none';
+}
+
+function openComparePicker(idx) {
+  // For demo: just show a message
+  showToast('상품을 클릭해 비교에 추가하세요');
+  closeModal('compareModal');
+  compareMode = true;
+  selectedForCompare = compareProducts.filter(Boolean).map(p => p?.id).filter(Boolean);
+  document.getElementById('compareBtn').classList.add('active');
+  document.getElementById('compareModeBanner').classList.add('visible');
+  updateCompareBannerText();
+}
+
+function renderCompareTable() {
+  const [p1, p2] = compareProducts;
+  if (!p1 || !p2) {
+    document.getElementById('compareTableWrap').style.display = 'none';
+    return;
+  }
+  
+  document.getElementById('compareTableWrap').style.display = 'block';
+  
+  const discountWinner = p1.discount > p2.discount ? 0 : (p2.discount > p1.discount ? 1 : -1);
+  const ratingWinner = p1.rating > p2.rating ? 0 : (p2.rating > p1.rating ? 1 : -1);
+  const priceWinner = p1.usd < p2.usd ? 0 : (p2.usd < p1.usd ? 1 : -1);
+  const reviewWinner = p1.reviews > p2.reviews ? 0 : (p2.reviews > p1.reviews ? 1 : -1);
+  
+  const rows = [
+    { label:'브랜드',  v1: p1.brand, v2: p2.brand, w: -1 },
+    { label:'가격',    v1: `$${p1.usd}`, v2: `$${p2.usd}`, w: priceWinner },
+    { label:'할인율',  v1: p1.discount ? `${p1.discount}%` : '-', v2: p2.discount ? `${p2.discount}%` : '-', w: discountWinner },
+    { label:'평점',    v1: `⭐ ${p1.rating}`, v2: `⭐ ${p2.rating}`, w: ratingWinner },
+    { label:'후기수',  v1: p1.reviews.toLocaleString(), v2: p2.reviews.toLocaleString(), w: reviewWinner },
+  ];
+  
+  const table = document.getElementById('compareTable');
+  table.innerHTML = rows.map(r => `
+    <div class="compare-row">
+      <div class="compare-row-label">${r.label}</div>
+      <div class="compare-row-val ${r.w === 0 ? 'winner' : ''}">${r.v1}</div>
+      <div class="compare-row-val ${r.w === 1 ? 'winner' : ''}">${r.v2}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// SEARCH MODAL
+// ============================================================
+function openSearchModal() {
+  openModal('searchModal');
+  setTimeout(() => document.getElementById('searchInput').focus(), 400);
+}
+
+function setSearch(el) {
+  document.getElementById('searchInput').value = el.textContent;
+  doSearch();
+}
+
+function doSearch() {
+  const query = document.getElementById('searchInput').value.trim();
+  if (!query) return;
+  
+  const titleEl = document.getElementById('searchResultTitle');
+  const gridEl = document.getElementById('searchResultGrid');
+  
+  titleEl.style.display = 'block';
+  titleEl.textContent = `"${query}" 검색 결과`;
+  
+  // Map queries to product sets
+  const queryMap = {
+    '30대 여성': 'gift_women',
+    '여성 선물': 'gift_women',
+    '100달러': 'premium_earring',
+    '목걸이': 'premium_necklace',
+    '결혼기념일': 'gift_premium',
+    '남자친구': 'default',
+    '럭셔리 시계': 'gift_premium',
+    '커플': 'gift_couple_products',
+  };
+  
+  let matchKey = 'default';
+  for (const [k, v] of Object.entries(queryMap)) {
+    if (query.includes(k)) { matchKey = v; break; }
+  }
+  
+  const products = PRODUCTS[matchKey] || PRODUCTS.default;
+  const results = products.slice(0, 4);
+  
+  gridEl.innerHTML = results.map(p => `
+    <div class="search-result-card" onclick="searchResultClick(${p.id})">
+      <img class="search-result-img" src="${p.img}" alt="${p.name}" onerror="this.style.background='#f0ebe3'">
+      <div class="search-result-info">
+        <div class="search-result-brand">${p.brand}</div>
+        <div class="search-result-name">${p.name}</div>
+        <div class="search-result-price">$${p.usd.toLocaleString()}</div>
+      </div>
+    </div>
+  `).join('');
+  
+  // Scroll to results
+  document.querySelector('#searchModal .modal-body').scrollTop = 200;
+}
+
+function searchResultClick(id) {
+  const allProducts = Object.values(PRODUCTS).flat();
+  const product = allProducts.find(p => p.id === id);
+  if (!product) return;
+  closeModal('searchModal');
+  addToRecentlyViewed(product);
+  setTimeout(() => openDetailModal(product), 300);
+}
+
+// ============================================================
+// HISTORY MODAL
+// ============================================================
+function openHistoryModal() {
+  const timeline = document.getElementById('historyTimeline');
+  
+  if (recentlyViewed.length === 0) {
+    timeline.innerHTML = `<div style="text-align:center; padding:40px 0; color:#999; font-size:13px;">최근 본 상품이 없어요</div>`;
+  } else {
+    const timeLabels = ['방금', '1분 전', '2분 전', '5분 전', '10분 전', '15분 전', '20분 전', '30분 전', '1시간 전', '2시간 전'];
+    timeline.innerHTML = recentlyViewed.map((p, i) => `
+      <div class="history-item" onclick="historyItemClick(${p.id})">
+        <span class="history-time">${timeLabels[i] || (i + '분')}</span>
+        <div class="history-dot"></div>
+        <img class="history-img" src="${p.img}" alt="${p.name}" onerror="this.style.background='#f0ebe3'">
+        <div class="history-info">
+          <div class="history-brand">${p.brand}</div>
+          <div class="history-name">${p.name}</div>
+          <div class="history-price">$${p.usd.toLocaleString()} · ₩${p.krw.toLocaleString()}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  openModal('historyModal');
+}
+
+function historyItemClick(id) {
+  const product = recentlyViewed.find(p => p.id === id);
+  if (!product) return;
+  closeModal('historyModal');
+  setTimeout(() => openDetailModal(product), 300);
+}
+
+// ============================================================
+// DETAIL MODAL
+// ============================================================
+function openDetailModal(product) {
+  const body = document.getElementById('detailModalBody');
+  const stars = renderStars(product.rating);
+  
+  body.innerHTML = `
+    <div class="detail-product">
+      <img class="detail-img" src="${product.img}" alt="${product.name}" onerror="this.style.background='#f0ebe3'">
+      <div class="detail-info">
+        <div class="detail-brand">${product.brand}</div>
+        <div class="detail-name">${product.name}</div>
+        <div class="detail-price-usd">$${product.usd.toLocaleString()}</div>
+        <div class="detail-price-krw">₩${product.krw.toLocaleString()}</div>
+        <div class="rating-wrap" style="margin-top:6px;">${stars}<span class="rating-num">(${product.reviews.toLocaleString()})</span></div>
+      </div>
+    </div>
+    
+    <div style="padding:12px 0; border-bottom: 1px solid #F5F0E8; margin-bottom:14px;">
+      <div style="font-size:11.5px; font-weight:700; color:#222; margin-bottom:8px;">상품 특징</div>
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <div style="font-size:11px; color:#666; line-height:1.6;">• 신세계면세점 정품 보증</div>
+        <div style="font-size:11px; color:#666; line-height:1.6;">• 면세 혜택 적용가</div>
+        <div style="font-size:11px; color:#666; line-height:1.6;">• 무료 선물포장 서비스</div>
+        ${product.discount > 0 ? `<div style="font-size:11px; color:#E04B4B; font-weight:600; line-height:1.6;">• ${product.discount}% 특별 할인 적용</div>` : ''}
+      </div>
+    </div>
+    
+    <div class="detail-cta">
+      <button class="btn-cart" onclick="showToast('장바구니에 담겼어요 🛍️')">장바구니</button>
+      <button class="btn-buy" onclick="showToast('구매 페이지로 이동합니다')">바로 구매</button>
+    </div>
+  `;
+  
+  openModal('detailModal');
+}
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+function openModal(id) {
+  const overlay = document.getElementById(id);
+  overlay.classList.add('visible');
+  
+  // Close on overlay click
+  overlay.onclick = (e) => {
+    if (e.target === overlay) closeModal(id);
+  };
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('visible');
+}
+
+// ============================================================
+// CATEGORY TABS
+// ============================================================
+function setActiveTab(el) {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  
+  // Show relevant products based on category
+  const tabMap = {
+    '전체': 'default',
+    '주얼리': 'premium_necklace',
+    '시계': 'default',
+    '패션잡화': 'gift_main',
+    '화장품': 'gift_women',
+    '선물세트': 'gift_main',
+  };
+  
+  const key = tabMap[el.textContent] || 'default';
+  const products = PRODUCTS[key] || PRODUCTS.default;
+  renderProducts(products);
+  document.getElementById('sectionTitle').textContent = el.textContent === '전체' ? '신세계 추천 상품' : el.textContent;
+  document.getElementById('sectionCount').textContent = `상품 ${products.length}개`;
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('visible');
+  setTimeout(() => toast.classList.remove('visible'), 2200);
+}
+
+// ============================================================
+// TOUCH FEEDBACK PREVENTION
+// ============================================================
+document.addEventListener('touchmove', (e) => {
+  const sheet = document.getElementById('bottomSheet');
+  if (sheet.contains(e.target)) return;
+}, { passive: true });
+</script>
+</body>
+</html>
