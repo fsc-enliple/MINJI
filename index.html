@@ -187,48 +187,8 @@
     justify-content: center;
   }
 
-  /* ===== CATEGORY TABS ===== */
-  .category-tabs {
-    background: var(--white);
-    padding: 0 16px;
-    display: flex;
-    gap: 4px;
-    overflow-x: auto;
-    flex-shrink: 0;
-    border-bottom: 1px solid #F0EBE3;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .category-tabs::-webkit-scrollbar { display: none; }
-
-  .cat-tab {
-    padding: 10px 14px;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-gray);
-    white-space: nowrap;
-    border: none;
-    background: none;
-    cursor: pointer;
-    position: relative;
-    transition: color 0.2s;
-    letter-spacing: -0.2px;
-    flex-shrink: 0;
-  }
-
-  .cat-tab.active {
-    color: var(--text-black);
-    font-weight: 700;
-  }
-
-  .cat-tab.active::after {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 14px; right: 14px;
-    height: 2px;
-    background: var(--gold-dark);
-    border-radius: 2px 2px 0 0;
-  }
+  /* ===== CATEGORY TABS — HIDDEN ===== */
+  .category-tabs { display: none; }
 
   /* ===== SCROLL CONTENT ===== */
   .scroll-content {
@@ -243,7 +203,8 @@
 
   /* ===== PRODUCT SECTION ===== */
   .product-section {
-    padding: 0 0 200px 0;
+    /* peek + 여유 24px — JS updateSheetPeek()가 --sheet-peek를 갱신 */
+    padding-bottom: calc(var(--sheet-peek, 260px) + 24px);
   }
 
   /* ===== AI CONTEXT BANNER ===== */
@@ -258,6 +219,8 @@
     gap: 10px;
     animation: bannerSlide 0.5s cubic-bezier(0.4,0,0.2,1);
   }
+
+  .ai-context-banner.hidden { display: none; }
 
   @keyframes bannerSlide {
     from { opacity: 0; transform: translateY(-8px); }
@@ -465,6 +428,7 @@
   }
 
   /* ===== BOTTOM SHEET ===== */
+  /* --sheet-peek: 접힌 상태에서 보이는 높이 (JS로 동적 설정) */
   .bottom-sheet {
     position: absolute;
     bottom: 0; left: 0; right: 0;
@@ -475,11 +439,11 @@
     z-index: 200;
     will-change: transform;
     touch-action: none;
-    max-height: 88%;
+    max-height: 90%;
   }
 
   .bottom-sheet.collapsed {
-    transform: translateY(calc(100% - 220px));
+    transform: translateY(calc(100% - var(--sheet-peek, 260px)));
   }
 
   .bottom-sheet.expanded {
@@ -584,40 +548,25 @@
     stroke-linejoin: round;
   }
 
-  /* ===== AI MESSAGE ===== */
-  .ai-message-area {
-    padding: 12px 18px 8px;
-  }
-
-  .ai-message {
-    font-size: 12px;
-    color: var(--text-gray);
-    letter-spacing: -0.2px;
-    line-height: 1.5;
-    transition: var(--transition);
-  }
-
-  .ai-message strong {
-    color: var(--text-black);
-    font-weight: 600;
-  }
+  /* ===== AI MESSAGE — HIDDEN ===== */
+  .ai-message-area { display: none; }
 
   /* ===== RECOMMENDATION CHIPS ===== */
   .reco-section {
-    padding: 4px 18px 16px;
+    padding: 6px 14px 10px;
   }
 
   .reco-chips {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
 
   .reco-chip {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 16px;
+    padding: 10px 14px;
     background: var(--bg-beige-1);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -627,6 +576,8 @@
     opacity: 0;
     text-align: left;
     width: 100%;
+    position: relative;
+    overflow: hidden;
   }
 
   @keyframes chipSlide {
@@ -634,11 +585,11 @@
     to { opacity: 1; transform: translateX(0); }
   }
 
-  .reco-chip:nth-child(1) { animation-delay: 0.05s; }
-  .reco-chip:nth-child(2) { animation-delay: 0.1s; }
-  .reco-chip:nth-child(3) { animation-delay: 0.15s; }
-  .reco-chip:nth-child(4) { animation-delay: 0.2s; }
-  .reco-chip:nth-child(5) { animation-delay: 0.25s; }
+  .reco-chip:nth-child(1) { animation-delay: 0.04s; }
+  .reco-chip:nth-child(2) { animation-delay: 0.08s; }
+  .reco-chip:nth-child(3) { animation-delay: 0.12s; }
+  .reco-chip:nth-child(4) { animation-delay: 0.16s; }
+  .reco-chip:nth-child(5) { animation-delay: 0.20s; }
 
   .reco-chip:active {
     background: var(--bg-beige-2);
@@ -652,15 +603,15 @@
   }
 
   .chip-emoji {
-    font-size: 16px;
+    font-size: 15px;
     flex-shrink: 0;
-    width: 24px;
+    width: 22px;
     text-align: center;
   }
 
   .chip-text {
     flex: 1;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--text-black);
     letter-spacing: -0.3px;
@@ -1585,18 +1536,10 @@
   <div class="scroll-content" id="scrollContent">
     <div class="product-section">
 
-      <!-- AI Context Banner -->
-      <div class="ai-context-banner" id="aiContextBanner">
+      <!-- AI Context Banner (hidden by default) -->
+      <div class="ai-context-banner hidden" id="aiContextBanner">
         <div class="ai-context-icon">✨</div>
-        <div class="ai-context-text" id="aiContextText">
-          <strong>AI 쇼핑 에이전트</strong>가 준비됐어요.<br>하단 추천 카드를 눌러 맞춤 쇼핑을 시작하세요.
-        </div>
-      </div>
-
-      <!-- Section Header -->
-      <div class="section-header">
-        <span class="section-title" id="sectionTitle">신세계 추천 상품</span>
-        <span class="section-count" id="sectionCount">상품 18개</span>
+        <div class="ai-context-text" id="aiContextText"></div>
       </div>
 
       <!-- Product Grid -->
@@ -1637,13 +1580,6 @@
           <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
         </button>
       </div>
-    </div>
-
-    <!-- AI Message -->
-    <div class="ai-message-area">
-      <p class="ai-message" id="aiMessage">
-        고객님의 최근 관심 상품을 분석했어요 <span class="thinking-dots"><span class="thinking-dot"></span><span class="thinking-dot"></span><span class="thinking-dot"></span></span>
-      </p>
     </div>
 
     <!-- Breadcrumb -->
@@ -2108,6 +2044,28 @@ let recentlyViewed = [];
 let compareProducts = [null, null];
 
 // ============================================================
+// SHEET PEEK HEIGHT (dynamic — 칩 수에 따라 자동 계산)
+// ============================================================
+function updateSheetPeek() {
+  const sheet      = document.getElementById('bottomSheet');
+  const app        = document.getElementById('app');
+  const handle     = sheet.querySelector('.sheet-handle-area');
+  const header     = sheet.querySelector('.sheet-header');
+  const breadcrumb = document.getElementById('breadcrumbArea');
+  const reco       = sheet.querySelector('.reco-section');
+
+  const handleH = handle     ? handle.offsetHeight : 22;
+  const headerH = header     ? header.offsetHeight : 52;
+  const crumbH  = (breadcrumb && breadcrumb.style.display !== 'none')
+                  ? breadcrumb.offsetHeight : 0;
+  const recoH   = reco ? reco.scrollHeight : 0;
+
+  const peek = handleH + headerH + crumbH + recoH + 16;
+  sheet.style.setProperty('--sheet-peek', peek + 'px');
+  app.style.setProperty('--sheet-peek',   peek + 'px');
+}
+
+// ============================================================
 // INIT
 // ============================================================
 window.addEventListener('DOMContentLoaded', () => {
@@ -2115,6 +2073,8 @@ window.addEventListener('DOMContentLoaded', () => {
   renderChips(SCENARIOS.root.chips);
   setupSheetDrag();
   setupTimeUpdate();
+  requestAnimationFrame(() => updateSheetPeek());
+  window.addEventListener('resize', updateSheetPeek);
 });
 
 function setupTimeUpdate() {
@@ -2240,6 +2200,9 @@ function renderChips(chips) {
     };
     container.appendChild(el);
   });
+
+  // 칩 렌더 후 peek 재계산 (애니메이션 완료 대기)
+  setTimeout(() => updateSheetPeek(), 350);
 }
 
 // ============================================================
@@ -2248,65 +2211,27 @@ function renderChips(chips) {
 function executeScenario(scenarioKey) {
   const scenario = SCENARIOS[scenarioKey];
   if (!scenario) return;
-  
-  // Save history
-  if (currentScenario !== scenarioKey) {
-    scenarioHistory.push(currentScenario);
-  }
-  
+
+  if (currentScenario !== scenarioKey) scenarioHistory.push(currentScenario);
   currentScenario = scenarioKey;
-  
-  // Show loading
+
   showLoading();
-  
   setTimeout(() => {
     hideLoading();
-    
-    // Update products
     const products = PRODUCTS[scenario.products] || PRODUCTS.default;
     renderProducts(products);
-    
-    // Update section title
-    document.getElementById('sectionTitle').textContent = scenario.title;
-    document.getElementById('sectionCount').textContent = `상품 ${products.length}개`;
-    
-    // Update AI message
-    updateAIMessage(scenario.message);
-    
-    // Update breadcrumb
     updateBreadcrumb(scenario.breadcrumb);
-    
-    // Update context banner
-    updateContextBanner(scenarioKey, scenario.message);
-    
-    // Update chips
-    renderChips(scenario.chips);
-    
-    // Scroll to top
+    renderChips(scenario.chips);              // peek 재계산 내장
     document.getElementById('scrollContent').scrollTop = 0;
-    
-    // Collapse sheet after selection
-    if (sheetExpanded) {
-      collapseSheet();
-    }
-    
+    if (sheetExpanded) collapseSheet();
   }, 700);
-}
-
-function updateAIMessage(msg) {
-  const el = document.getElementById('aiMessage');
-  el.style.opacity = 0;
-  setTimeout(() => {
-    el.innerHTML = msg + ` <span class="thinking-dots"><span class="thinking-dot"></span><span class="thinking-dot"></span><span class="thinking-dot"></span></span>`;
-    el.style.opacity = 1;
-    el.style.transition = 'opacity 0.3s';
-  }, 200);
 }
 
 function updateBreadcrumb(crumbs) {
   const area = document.getElementById('breadcrumbArea');
   if (!crumbs || crumbs.length === 0) {
     area.style.display = 'none';
+    requestAnimationFrame(() => updateSheetPeek());
     return;
   }
   
@@ -2325,26 +2250,7 @@ function updateBreadcrumb(crumbs) {
     item.textContent = c;
     area.appendChild(item);
   });
-}
-
-function updateContextBanner(key, message) {
-  const banner = document.getElementById('aiContextBanner');
-  const text = document.getElementById('aiContextText');
-  
-  banner.style.animation = 'none';
-  banner.offsetHeight; // reflow
-  banner.style.animation = 'bannerSlide 0.5s cubic-bezier(0.4,0,0.2,1)';
-  
-  const messages = {
-    gift: '선물 추천을 위해 <strong>최근 구매 트렌드</strong>를 분석했어요',
-    gift_women: '<strong>여성 고객들이 가장 선호하는</strong> 선물을 모았어요',
-    gift_premium: '<strong>프리미엄 큐레이션</strong>으로 특별한 선물을 찾아드려요',
-    premium_ring: '<strong>반지 전문 큐레이터</strong>가 엄선한 컬렉션이에요',
-    premium_necklace: '가장 <strong>인기 있는 목걸이</strong> 라인업을 준비했어요',
-    premium_earring: '얼굴을 빛내줄 <strong>귀걸이 컬렉션</strong>이에요',
-  };
-  
-  text.innerHTML = messages[key] || `<strong>AI 에이전트</strong>가 ${message}`;
+  requestAnimationFrame(() => updateSheetPeek());
 }
 
 function goBack() {
@@ -2357,11 +2263,9 @@ function goBack() {
     setTimeout(() => {
       hideLoading();
       renderProducts(PRODUCTS[scenario.products] || PRODUCTS.default);
-      document.getElementById('sectionTitle').textContent = scenario.title;
-      document.getElementById('sectionCount').textContent = `상품 ${(PRODUCTS[scenario.products]||PRODUCTS.default).length}개`;
-      updateAIMessage(scenario.message);
       updateBreadcrumb(scenario.breadcrumb);
       renderChips(scenario.chips);
+      requestAnimationFrame(() => updateSheetPeek());
       document.getElementById('scrollContent').scrollTop = 0;
     }, 500);
   }
@@ -2802,28 +2706,9 @@ function closeModal(id) {
 }
 
 // ============================================================
-// CATEGORY TABS
+// CATEGORY TABS (hidden but kept for safety)
 // ============================================================
-function setActiveTab(el) {
-  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  
-  // Show relevant products based on category
-  const tabMap = {
-    '전체': 'default',
-    '주얼리': 'premium_necklace',
-    '시계': 'default',
-    '패션잡화': 'gift_main',
-    '화장품': 'gift_women',
-    '선물세트': 'gift_main',
-  };
-  
-  const key = tabMap[el.textContent] || 'default';
-  const products = PRODUCTS[key] || PRODUCTS.default;
-  renderProducts(products);
-  document.getElementById('sectionTitle').textContent = el.textContent === '전체' ? '신세계 추천 상품' : el.textContent;
-  document.getElementById('sectionCount').textContent = `상품 ${products.length}개`;
-}
+function setActiveTab(el) { /* category tabs hidden */ }
 
 // ============================================================
 // TOAST
